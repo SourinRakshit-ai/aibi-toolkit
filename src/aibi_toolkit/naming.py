@@ -115,7 +115,10 @@ VOWELS = "aeiouAEIOU"
 SILENT_H = {"hour", "honest", "heir", "herb", "honor", "honour", "hours", "honesty"}
 
 # "u" words pronounced /juː/ take "a" despite the vowel letter.
-YOU_SOUND = ("user", "unique", "unit", "universe", "utility", "uniform", "unified")
+YOU_SOUND = (
+    "user", "unique", "unit", "universe", "university", "united",
+    "utility", "uniform", "unified",
+)
 
 
 def a_or_an(word: str) -> str:
