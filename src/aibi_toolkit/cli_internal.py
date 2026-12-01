@@ -24,19 +24,36 @@ def _model(path: str) -> Model:
         raise SystemExit(2)
 
 
-def cmd_audit(model_path: str, json_out: bool = False) -> int:
+def cmd_audit(
+    model_path: str,
+    json_out: bool = False,
+    rule_names: list[str] | None = None,
+) -> int:
     import json
 
-    from aibi_toolkit.audit import audit_measures, audit_score
+    from aibi_toolkit.audit import audit_measures, score_from_findings
+    from aibi_toolkit.metadata import list_measures
     model = _model(model_path)
     findings = audit_measures(model)
+    if rule_names:
+        known = {name.lower(): name for name in findings}
+        wanted = [name.strip().lower() for name in rule_names]
+        unknown = [name for name in wanted if name not in known]
+        if unknown:
+            print(
+                f"aibi: unknown audit rule {', '.join(unknown)} — one of: {', '.join(findings)}",
+                file=sys.stderr,
+            )
+            return 2
+        findings = {known[name]: findings[known[name]] for name in dict.fromkeys(wanted)}
+    score = score_from_findings(findings, len(list_measures(model)))
     if json_out:
-        print(json.dumps({"score": audit_score(model), "findings": findings}, indent=2))
+        print(json.dumps({"score": score, "findings": findings}, indent=2))
         return 1 if any(findings.values()) else 0
     for category, names in findings.items():
         for n in names:
             print(f"[{category}] {n}")
-    print(f"score={audit_score(model)}")
+    print(f"score={score}")
     return 1 if any(findings.values()) else 0
 
 

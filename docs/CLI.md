@@ -68,6 +68,20 @@ the bottom. Categories: `missing_format` (no `formatString`), `duplicate_names`
 `--json` prints `{"score": 38, "findings": {category: [names]}}` instead of
 the text output — same content, easier to parse in CI.
 
+`--rule NAME` (repeatable, case-insensitive) limits the report to one or
+more categories, so a CI gate that only checks format strings does not have
+to parse unrelated findings. The score is recomputed from the selected
+categories over all measures. Unknown names exit 2 and list the valid
+categories on stderr:
+
+```
+$ aibi audit model.json --rule missing_format
+[missing_format] Measure 1
+[missing_format] Measure 1
+[missing_format] Measure 2
+score=75
+```
+
 ### Exit codes
 
 - `1` — at least one finding.

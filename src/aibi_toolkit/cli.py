@@ -36,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("rule", nargs="?", help="rule name (omit to list all)")
             s.add_argument("--json", action="store_true", help="emit JSON")
             continue
+        if cmd == "audit":
+            s.add_argument("--rule", action="append", metavar="NAME",
+                           help="report only this audit category (repeatable; case-insensitive)")
         if cmd == "lint":
             s.add_argument("model", nargs="?", help="model path (omit with --list-rules)")
             s.add_argument("--list-rules", action="store_true", help="print the lint rule inventory and exit")
@@ -82,7 +85,9 @@ def _dispatch(args: argparse.Namespace) -> int:
                 print(t)
         return 0
     if args.command == "audit":
-        return cli_internal.cmd_audit(args.model, json_out=json_flag)
+        return cli_internal.cmd_audit(
+            args.model, json_out=json_flag, rule_names=getattr(args, "rule", None)
+        )
     if args.command == "lint":
         if getattr(args, "list_rules", False):
             return cli_internal.cmd_list_rules(json_out=json_flag)

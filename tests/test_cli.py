@@ -85,3 +85,20 @@ def test_version_flag(capsys):
         _main(["--version"])
     assert e.value.code == 0
     assert "aibi-toolkit" in capsys.readouterr().out
+
+
+def test_audit_rule_filter_text_and_json(model_path, capsys):
+    assert dispatch_argv("audit", model_path, "--rule", "MISSING_FORMAT") in (0, 1)
+    out = capsys.readouterr().out
+    assert "[missing_format]" in out
+    assert "[duplicate_names]" not in out
+    assert dispatch_argv("audit", model_path, "--rule", "missing_format", "--json") in (0, 1)
+    payload = json.loads(capsys.readouterr().out)
+    assert list(payload["findings"]) == ["missing_format"]
+
+
+def test_audit_rule_filter_rejects_unknown_names(model_path, capsys):
+    assert dispatch_argv("audit", model_path, "--rule", "nope") == 2
+    err = capsys.readouterr().err
+    assert "unknown audit rule nope" in err
+    assert "missing_format" in err and "long_names" in err
