@@ -26,14 +26,18 @@ def audit_measures(model: Model) -> dict[str, list[str]]:
             findings["long_names"].append(m["name"])
     return findings
 
+def score_from_findings(findings: dict[str, list[str]], measure_count: int) -> int:
+    """Score 0-100 from a findings map and the number of measures."""
+    if not measure_count:
+        return 100
+    problems = sum(len(v) for v in findings.values())
+    return max(0, 100 - round(100 * problems / (2 * measure_count)))
+
+
 def audit_score(model: Model) -> int:
     """Score 0-100 based on measure hygiene findings."""
     measures = list_measures(model)
-    if not measures:
-        return 100
-    findings = audit_measures(model)
-    problems = sum(len(v) for v in findings.values())
-    return max(0, 100 - round(100 * problems / (2 * len(measures))))
+    return score_from_findings(audit_measures(model), len(measures))
 
 def audit_tables(model: Model) -> dict[str, list[str]]:
     """Table-level findings: name issues and empty tables."""
