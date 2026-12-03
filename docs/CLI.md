@@ -85,8 +85,8 @@ score=75
 ### Exit codes
 
 - `1` — at least one finding.
-- `0` — model loaded and clean (score is not printed in that case; only
-  `no findings` would appear, currently it does — check empty output).
+- `0` — model loaded and clean; the report prints `score=100` and no
+  `[category]` lines.
 
 ## Lint
 

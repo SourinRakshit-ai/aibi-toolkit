@@ -60,3 +60,9 @@ def test_tables_json_fence_is_a_json_array_of_strings() -> None:
     payload = json.loads(match.group(1))
     assert isinstance(payload, list)
     assert all(isinstance(x, str) for x in payload)
+
+
+def test_audit_clean_output_is_documented() -> None:
+    text = DOCS.read_text(encoding="utf-8")
+    assert "currently it does — check empty output" not in text
+    assert "the report prints `score=100` and no" in text
