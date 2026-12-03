@@ -9,3 +9,8 @@ def test_topn():
 
 def test_isfiltered():
     assert "ISFILTERED" in build_isfiltered_check()
+
+
+def test_topn_uses_the_requested_column():
+    dax = build_topn_measure("Total Sales", "Sales", "CustomerKey", 5, "Top 5")
+    assert "ALLSELECTED('Sales'[CustomerKey])" in dax
