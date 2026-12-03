@@ -112,3 +112,11 @@ def test_human_readable_non_finite():
     assert human_readable(float("inf")) == "inf"
     assert human_readable(float("-inf")) == "-inf"
     assert human_readable(float("nan")) == "nan"
+
+
+def test_human_readable_negative_zero_renders_zero():
+    from aibi_toolkit.measure import human_readable
+
+    assert human_readable(-0.0) == "0"
+    assert human_readable(0.0) == "0"
+    assert human_readable(-1) == "-1"

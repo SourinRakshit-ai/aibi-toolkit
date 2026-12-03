@@ -103,6 +103,8 @@ def human_readable(value: float) -> str:
     """
     if not math.isfinite(value):
         return str(value)
+    if value == 0:
+        return "0"
     for suffix, scale in reversed(SHORT_SCALE):
         if scale > 1:
             rounded = round(value / scale, 1)
