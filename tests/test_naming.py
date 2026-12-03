@@ -109,3 +109,16 @@ def test_truncate_name_rejects_negative_limit():
     with pytest.raises(ValueError, match="non-negative"):
         truncate_name("abcdef", -1)
     assert truncate_name("abcdef", 3) == "abc"
+
+
+def test_casing_helpers_split_acronym_boundaries():
+    from aibi_toolkit.naming import kebab_case, pascal_case, to_display_name, to_snake_case
+
+    assert to_snake_case("APIKey") == "api_key"
+    assert to_snake_case("XMLHttpRequest") == "xml_http_request"
+    assert to_snake_case("HTTPResponseCode") == "http_response_code"
+    assert to_display_name("APIKey") == "Api Key"
+    assert pascal_case("HTTPResponseCode") == "HttpResponseCode"
+    assert kebab_case("XMLHttpRequest") == "xml-http-request"
+    assert to_snake_case("salesAmountYTD") == "sales_amount_ytd"
+    assert to_snake_case("Total Sales.Amount") == "total_sales_amount"

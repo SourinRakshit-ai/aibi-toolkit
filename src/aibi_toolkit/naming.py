@@ -5,18 +5,19 @@ from __future__ import annotations
 import re
 
 
+def _casing_words(name: str) -> list[str]:
+    """Split a name into words, including acronym boundaries and punctuation."""
+    return split_words(re.sub(r"[^\w\s-]", " ", name))
+
+
 def to_snake_case(name: str) -> str:
     """Convert a human-readable name to snake_case."""
-    name = re.sub(r"[^\w\s]", " ", name)
-    name = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
-    return re.sub(r"\s+", "_", name.strip()).lower()
+    return "_".join(w.lower() for w in _casing_words(name))
 
 
 def to_display_name(name: str) -> str:
     """Convert snake_case or camelCase to a Title Case display name."""
-    name = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name)
-    name = name.replace("_", " ").strip()
-    return " ".join(w.capitalize() for w in name.split())
+    return " ".join(w.capitalize() for w in _casing_words(name))
 
 
 ABBREVIATIONS = {
@@ -82,8 +83,7 @@ def normalize_all(names: list[str]) -> list[str]:
 
 def pascal_case(name: str) -> str:
     """Convert any name style to PascalCase."""
-    words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name).replace("_", " ").split()
-    return "".join(w.capitalize() for w in words)
+    return "".join(w.capitalize() for w in _casing_words(name))
 
 
 def validate_name(name: str) -> list[str]:
@@ -100,8 +100,7 @@ def validate_name(name: str) -> list[str]:
 
 def kebab_case(name: str) -> str:
     """Convert any name style to kebab-case."""
-    words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name).replace("_", " ").split()
-    return "-".join(w.lower() for w in words)
+    return "-".join(w.lower() for w in _casing_words(name))
 
 
 def strip_numbers(name: str) -> str:
