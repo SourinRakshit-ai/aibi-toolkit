@@ -2,6 +2,8 @@ from __future__ import annotations
 
 """DAX filter-context snippets."""
 
+from .dax import column_ref
+
 
 def build_topn_measure(measure: str, table: str, column: str, top: int = 10, name: str = "Top N") -> str:
     """Show a measure filtered to the top N items of a column."""
@@ -18,9 +20,11 @@ def build_contains_filter(table: str, column: str, values: list[str], name: str 
     return f"{name} =\nCALCULATE([Selected Measure], FILTER('{table}', '{table}'[{column}] IN {{{joined}}}))"
 
 
-def build_isfiltered_check(name: str = "Has Filter") -> str:
-    """Guard measure that reports whether a visual has cross-filtering."""
-    return f"{name} =\nIF(ISFILTERED(), 1, 0)"
+def build_isfiltered_check(
+    column: str = "Table.Column", name: str = "Has Filter"
+) -> str:
+    """Guard measure reporting whether a column has cross-filtering."""
+    return f"{name} =\nIF(ISFILTERED({column_ref(column)}), 1, 0)"
 
 
 def build_remove_all(table: str, name: str = "Unfiltered") -> str:

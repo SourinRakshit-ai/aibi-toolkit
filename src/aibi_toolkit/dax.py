@@ -3,6 +3,14 @@ from __future__ import annotations
 """DAX snippet builders."""
 
 
+def column_ref(value: str) -> str:
+    """Render `Table.Column` (or a bare column) as a DAX column reference."""
+    table, dot, column = value.partition(".")
+    if dot and table and column:
+        return f"'{table}'[{column}]"
+    return f"[{value}]"
+
+
 def build_sum_measure(table: str, column: str, name: str) -> str:
     """SUM measure using the safe, readable pattern."""
     return (
