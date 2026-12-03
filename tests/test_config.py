@@ -33,3 +33,15 @@ def test_load_config_without_tomllib(tmp_path, monkeypatch):
 def test_starter_toml():
     from aibi_toolkit.config import default_config_toml
     assert "[aibi]" in default_config_toml()
+
+
+def test_booleans_are_not_valid_integer_settings():
+    from aibi_toolkit.config import validate_config
+
+    base = {"max_name_length": 64, "default_currency": "USD", "percent_decimals": 1}
+    assert validate_config({**base, "max_name_length": True}) == [
+        "max_name_length must be a positive integer"
+    ]
+    assert validate_config({**base, "percent_decimals": False}) == [
+        "percent_decimals must be an integer 0-4"
+    ]

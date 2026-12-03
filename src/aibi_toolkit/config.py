@@ -57,11 +57,19 @@ def load_config(path: str | Path) -> dict[str, str | int]:
 def validate_config(cfg: dict[str, Any]) -> list[str]:
     """Return human-readable config errors (empty = valid)."""
     errors: list[str] = []
-    if not isinstance(cfg.get("max_name_length"), int) or cfg["max_name_length"] < 1:
+    if (
+        isinstance(cfg.get("max_name_length"), bool)
+        or not isinstance(cfg.get("max_name_length"), int)
+        or cfg["max_name_length"] < 1
+    ):
         errors.append("max_name_length must be a positive integer")
     if cfg.get("default_currency") not in ("USD", "EUR", "GBP", "INR"):
         errors.append("default_currency must be one of USD/EUR/GBP/INR")
-    if not isinstance(cfg.get("percent_decimals"), int) or not 0 <= cfg["percent_decimals"] <= 4:
+    if (
+        isinstance(cfg.get("percent_decimals"), bool)
+        or not isinstance(cfg.get("percent_decimals"), int)
+        or not 0 <= cfg["percent_decimals"] <= 4
+    ):
         errors.append("percent_decimals must be an integer 0-4")
     return errors
 
