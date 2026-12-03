@@ -144,10 +144,17 @@ def cmd_fix(model_path: str, dry_run: bool = False) -> int:
     return 0 if result["count"] else 1
 
 
-def cmd_report(model_path: str, out_path: str) -> int:
+def cmd_report(
+    model_path: str,
+    out_path: str,
+    rule_names: list[str] | None = None,
+) -> int:
     from aibi_toolkit.report import write_report
     try:
-        write_report(_model(model_path), out_path)
+        write_report(_model(model_path), out_path, rule_names=rule_names)
+    except ValueError as exc:
+        print(f"aibi: {exc}", file=sys.stderr)
+        return 2
     except OSError as exc:
         print(f"aibi: cannot write {out_path}: {exc.strerror or exc}", file=sys.stderr)
         return 2

@@ -173,6 +173,10 @@ Markdown report: `# Model Audit Report`, score, tables/measures, measure
 findings, table findings (empty tables, bad names), relationship findings
 (inactive, bidirectional, missing cardinality), plus an appendix of rules.
 
+`--rule NAME` (repeatable, case-insensitive) limits the Measure findings table
+to the named categories and recomputes the overview score from them. Unknown
+names exit 2 with the valid categories on stderr.
+
 ### Exit codes
 
 - `0` — report written.

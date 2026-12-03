@@ -102,3 +102,9 @@ def test_audit_rule_filter_rejects_unknown_names(model_path, capsys):
     err = capsys.readouterr().err
     assert "unknown audit rule nope" in err
     assert "missing_format" in err and "long_names" in err
+
+
+def test_report_rejects_unknown_rule(model_path, capsys):
+    out = str(model_path) + ".md"
+    assert dispatch_argv("report", model_path, out, "--rule", "nope") == 2
+    assert "unknown audit rule nope" in capsys.readouterr().err
