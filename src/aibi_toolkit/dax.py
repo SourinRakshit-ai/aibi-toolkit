@@ -4,7 +4,14 @@ from __future__ import annotations
 
 
 def column_ref(value: str) -> str:
-    """Render `Table.Column` (or a bare column) as a DAX column reference."""
+    """Render `Table.Column` (or a bare column) as a DAX column reference.
+
+    A value that is already a DAX reference (`'Calendar'[Date]`,
+    `[Date]`) passes through unchanged so callers can keep using the
+    literal syntax they wrote.
+    """
+    if "[" in value or value.startswith("'"):
+        return value
     table, dot, column = value.partition(".")
     if dot and table and column:
         return f"'{table}'[{column}]"
@@ -31,18 +38,17 @@ def build_safe_ratio(numerator: str, denominator: str, name: str, alt: str = "0"
 
 
 def build_ytd_measure(base: str, date_column: str, name: str) -> str:
-    """Year-to-date measure over a base measure."""
-    return (
-        f"{name} =\n"
-        f"TOTALYTD([{base}], '{date_column.split('.')[0] if '.' in date_column else date_column}')"
-    )
+    """Year-to-date measure over a base measure and a date column."""
+    return f"{name} =\nTOTALYTD([{base}], {column_ref(date_column)})"
 
 
-def build_mom_measure(base: str, name: str) -> str:
-    """Month-over-month measure over a base measure."""
+def build_mom_measure(
+    base: str, name: str, date_column: str = "Date.Date"
+) -> str:
+    """Month-over-month measure over a base measure and a date column."""
     return (
         f"{name} =\n"
-        f"VAR _prev = CALCULATE([{base}], PREVIOUSMONTH())\n"
+        f"VAR _prev = CALCULATE([{base}], PREVIOUSMONTH({column_ref(date_column)}))\n"
         f"RETURN DIVIDE([{base}] - _prev, _prev)"
     )
 
@@ -64,7 +70,7 @@ def build_pyo_measure(base: str, date_column: str, name: str) -> str:
     """Prior-year-over-year measure."""
     return (
         f"{name} =\n"
-        f"VAR _prev = CALCULATE([{base}], SAMEPERIODLASTYEAR('{date_column}'))\n"
+        f"VAR _prev = CALCULATE([{base}], SAMEPERIODLASTYEAR({column_ref(date_column)}))\n"
         f"RETURN DIVIDE([{base}] - _prev, _prev)"
     )
 
@@ -73,8 +79,8 @@ def build_cumulative_measure(base: str, date_column: str, name: str) -> str:
     """Running-total measure."""
     return (
         f"{name} =\n"
-        f"VAR _max = MAX('{date_column}')\n"
-        f"RETURN CALCULATE([{base}], FILTER(ALL('{date_column}'), '{date_column}' <= _max))"
+        f"VAR _max = MAX({column_ref(date_column)})\n"
+        f"RETURN CALCULATE([{base}], FILTER(ALL({column_ref(date_column)}), {column_ref(date_column)} <= _max))"
     )
 
 
@@ -87,10 +93,10 @@ def build_quarter_measure(base: str, date_column: str, name: str) -> str:
     """Quarter-to-date measure."""
     return (
         f"{name} =\n"
-        f"TOTALQTD([{base}], '{date_column}')"
+        f"TOTALQTD([{base}], {column_ref(date_column)})"
     )
 
 
 def build_previous_period(base: str, shift: str, name: str) -> str:
     """Shifted-period measure (e.g. previous month)."""
-    return f"{name} =\nCALCULATE([{base}], DATEADD('{shift}', -1, MONTH))"
+    return f"{name} =\nCALCULATE([{base}], DATEADD({column_ref(shift)}, -1, MONTH))"
