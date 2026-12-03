@@ -52,6 +52,9 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("out")
         if cmd == "fix":
             s.add_argument("--dry-run", action="store_true", help="print findings without applying")
+        if cmd == "report":
+            s.add_argument("--rule", action="append", metavar="NAME",
+                           help="include only this audit category (repeatable; case-insensitive)")
         if cmd in ("audit", "lint", "profile", "summary", "tables"):
             s.add_argument("--json", action="store_true", help="emit machine-readable JSON instead of text")
     args = parser.parse_args(argv)
@@ -109,7 +112,9 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "fix":
         return cli_internal.cmd_fix(args.model, args.dry_run)
     if args.command == "report":
-        return cli_internal.cmd_report(args.model, args.out)
+        return cli_internal.cmd_report(
+            args.model, args.out, rule_names=getattr(args, "rule", None)
+        )
     if args.command == "synth":
         return cli_internal.cmd_synth(args.out, args.tables)
     if args.command == "profile":
