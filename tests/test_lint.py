@@ -292,3 +292,11 @@ def test_sarif_without_model_keeps_name_pointer():
     doc = build_sarif([("T", "M", "raw_division", "msg")], "model.json")
     uri = doc["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
     assert uri == "model.json#/tables/T/measures/M"
+
+
+def test_countrows_distinct_lint_matches_the_column_form_only():
+    flag = lint_dax
+    assert any("DISTINCTCOUNT" in f for f in flag("COUNTROWS(DISTINCT('T'[c]))"))
+    assert any("DISTINCTCOUNT" in f for f in flag("COUNTROWS( DISTINCT([Region]) )"))
+    assert flag("COUNTROWS(DISTINCT('T'))") == []
+    assert flag("COUNTROWS(VALUES('T'))") == []
