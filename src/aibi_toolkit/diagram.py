@@ -19,10 +19,12 @@ def _safe(name: str) -> str:
 def mermaid_tables(model: Model, limit: int = 20) -> str:
     """Render the first N tables as a mermaid graph for top-level shape."""
     lines = ["graph TD"]
-    for i, t in enumerate(model.get("tables", [])[:limit]):
+    shown = model.get("tables", [])[:limit]
+    for i, t in enumerate(shown):
         lines.append(f"    T{i}[{_safe(t['name'])}]")
+    names = [x["name"] for x in shown]
     for r in model.get("relationships", []):
-        names = [x["name"] for x in model.get("tables", [])]
-        if r.get("fromTable") in names and r.get("toTable") in names:
-            lines.append(f"    T{names.index(r['fromTable'])} --> T{names.index(r['toTable'])}")
+        source, target = r.get("fromTable"), r.get("toTable")
+        if source in names and target in names:
+            lines.append(f"    T{names.index(source)} --> T{names.index(target)}")
     return "\n".join(lines)
