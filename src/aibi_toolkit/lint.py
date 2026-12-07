@@ -162,6 +162,6 @@ def lint_model_findings(model: Model) -> list[tuple[str, str, str, str]]:
 def lint_model(model: Model) -> dict[str, list[str]]:
     """Lint every measure in the model, grouped by measure name."""
     out: dict[str, list[str]] = {}
-    for _, name, _, message in lint_model_findings(model):
-        out.setdefault(name, []).append(message)
+    for table, name, _, message in lint_model_findings(model):
+        out.setdefault(f"{table}.{name}", []).append(message)
     return out

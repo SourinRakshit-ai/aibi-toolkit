@@ -251,3 +251,16 @@ def test_cli_lint_unknown_rule_exits_two(capsys, tmp_path):
     model.write_text("{}", encoding="utf-8")
     assert main(["lint", str(model), "--rule", "nope"]) == 2
     assert "unknown rule" in capsys.readouterr().err
+
+
+def test_lint_model_keys_include_the_table():
+    from aibi_toolkit.lint import lint_model
+
+    model = {
+        "tables": [
+            {"name": "A", "measures": [{"name": "Total", "expression": "[x] / [y]"}]},
+            {"name": "B", "measures": [{"name": "Total", "expression": "SUM([x])"}]},
+        ]
+    }
+    findings = lint_model(model)
+    assert list(findings) == ["A.Total"]
