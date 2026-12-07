@@ -264,3 +264,31 @@ def test_lint_model_keys_include_the_table():
     }
     findings = lint_model(model)
     assert list(findings) == ["A.Total"]
+
+
+def test_cli_sarif_pointer_uses_array_indices(tmp_path, capsys):
+    from pathlib import Path
+
+    from aibi_toolkit.cli import main
+
+    path = Path(tmp_path) / "model.json"
+    path.write_text(
+        '{"tables": [{"name": "Sales/2024", "measures": ['
+        '{"name": "A~B", "expression": "[x] / [y]"}'
+        ']}]}',
+        encoding="utf-8",
+    )
+    assert main(["lint", str(path), "--sarif"]) == 0
+    import json
+
+    doc = json.loads(capsys.readouterr().out)
+    uri = doc["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    assert uri.endswith("#/tables/0/measures/0")
+
+
+def test_sarif_without_model_keeps_name_pointer():
+    from aibi_toolkit.sarif import build_sarif
+
+    doc = build_sarif([("T", "M", "raw_division", "msg")], "model.json")
+    uri = doc["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    assert uri == "model.json#/tables/T/measures/M"
