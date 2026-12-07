@@ -38,8 +38,11 @@ RULES: tuple[Rule, ...] = (
     Rule("iferror", r"\bIFERROR\b", "IFERROR hides real errors; handle specific cases"),
     Rule(
         "countrows_values",
-        r"\bCOUNTROWS\s*\(\s*VALUES\s*\(",
-        "COUNTROWS(VALUES(x)) is DISTINCTCOUNT(x) — shorter and faster",
+        (
+            r"\bCOUNTROWS\s*\(\s*(?:VALUES|DISTINCT)\s*\(\s*"
+            r"(?:'[^']*'\s*)?\[[^\]]+\]\s*\)\s*\)"
+        ),
+        "COUNTROWS over VALUES or DISTINCT of a column is DISTINCTCOUNT(col) — shorter and faster",
     ),
     Rule(
         "if_true_branch",
