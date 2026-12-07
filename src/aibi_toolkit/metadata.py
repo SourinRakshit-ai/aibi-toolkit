@@ -54,14 +54,24 @@ def model_summary(model: Model) -> dict[str, int]:
     }
 
 
-def find_unused_measures(model: Model) -> list[str]:
-    """Best-effort scan for measures with no format string set."""
+def measures_missing_format(model: Model) -> list[str]:
+    """Names of measures with no `formatString` set."""
     return [
         m["name"]
         for t in model.get("tables", [])
         for m in t.get("measures", [])
         if not m.get("formatString")
     ]
+
+
+def find_unused_measures(model: Model) -> list[str]:
+    """Deprecated alias for `measures_missing_format`.
+
+    The old name suggested dead-code detection, but the function has
+    always checked format strings; callers that want the real meaning
+    should use `measures_missing_format`.
+    """
+    return measures_missing_format(model)
 
 
 def count_standalone_measures(model: Model) -> int:

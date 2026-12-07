@@ -55,3 +55,16 @@ def test_list_measures_table_filter_is_case_insensitive():
     assert len(list_measures(model, "sales")) == 1
     assert len(list_measures(model, "SALES")) == 1
     assert list_measures(model, "Customer") == []
+
+
+def test_measures_missing_format_and_deprecated_alias():
+    from aibi_toolkit.metadata import find_unused_measures, measures_missing_format
+
+    model = {
+        "tables": [{"name": "Sales", "measures": [
+            {"name": "Formatted", "formatString": "#,0"},
+            {"name": "Raw"},
+        ]}]
+    }
+    assert measures_missing_format(model) == ["Raw"]
+    assert find_unused_measures(model) == measures_missing_format(model)
