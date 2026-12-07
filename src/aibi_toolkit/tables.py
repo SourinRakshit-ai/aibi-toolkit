@@ -5,16 +5,24 @@ from typing import Any
 """Plain-text table rendering for CLI output."""
 
 
+def _md_cell(value: object) -> str:
+    """Escape a pipe so GFM keeps the value in one table cell."""
+    return str(value).replace("|", "\\|")
+
+
 def markdown_table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> str:
     """Render rows as a GitHub-flavored markdown table."""
     if not rows:
         return ""
     columns = columns or list(rows[0].keys())
-    widths = [max(len(str(c)), *(len(str(r.get(c, ""))) for r in rows)) for c in columns]
-    header = "| " + " | ".join(c.ljust(w) for c, w in zip(columns, widths)) + " |"
+    widths = [
+        max(len(_md_cell(c)), *(len(_md_cell(r.get(c, ""))) for r in rows))
+        for c in columns
+    ]
+    header = "| " + " | ".join(_md_cell(c).ljust(w) for c, w in zip(columns, widths)) + " |"
     sep = "| " + " | ".join("-" * w for w in widths) + " |"
     body = [
-        "| " + " | ".join(str(r.get(c, "")).ljust(w) for c, w in zip(columns, widths)) + " |"
+        "| " + " | ".join(_md_cell(r.get(c, "")).ljust(w) for c, w in zip(columns, widths)) + " |"
         for r in rows
     ]
     return "\n".join([header, sep, *body])

@@ -18,3 +18,13 @@ def test_plain_table():
     out = plain_table([{"a": "1"}])
     assert out.splitlines()[0] == "a"
     assert out.splitlines()[1] == "-"
+
+
+def test_markdown_table_escapes_pipes_in_cells_and_headers():
+    from aibi_toolkit.tables import markdown_table
+
+    text = markdown_table([{"A|B": "C|D"}])
+    lines = text.splitlines()
+    assert lines[0] == "| A\\|B |"
+    assert lines[2] == "| C\\|D |"
+    assert len(lines[0].replace("\\|", "").split("|")) == 3
