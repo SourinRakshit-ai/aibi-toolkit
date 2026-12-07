@@ -37,7 +37,7 @@ def list_measures(model: Model, table: str | None = None) -> list[Measure]:
     """List measures, optionally filtered to one table."""
     out: list[Measure] = []
     for t in model.get("tables", []):
-        if table and t["name"] != table:
+        if table and t["name"].lower() != table.lower():
             continue
         for m in t.get("measures", []):
             out.append({**m, "table": t["name"]})

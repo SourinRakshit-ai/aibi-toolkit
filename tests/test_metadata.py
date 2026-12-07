@@ -45,3 +45,13 @@ def test_calculated_columns():
     from aibi_toolkit.metadata import calculated_columns
     model = {"tables": [{"name": "T", "columns": [{"name": "c", "type": "calculated", "expression": "1+1"}]}]}
     assert calculated_columns(model)[0]["expression"] == "1+1"
+
+
+def test_list_measures_table_filter_is_case_insensitive():
+    from aibi_toolkit.metadata import list_measures
+
+    model = {"tables": [{"name": "Sales", "measures": [{"name": "Total"}]}]}
+    assert len(list_measures(model, "Sales")) == 1
+    assert len(list_measures(model, "sales")) == 1
+    assert len(list_measures(model, "SALES")) == 1
+    assert list_measures(model, "Customer") == []
