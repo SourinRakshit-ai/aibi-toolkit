@@ -93,7 +93,7 @@ def cmd_lint(
         if json_out:
             print("aibi: --sarif and --json are mutually exclusive — pick one format", file=sys.stderr)
             return 2
-        doc = build_sarif(findings, model_path)
+        doc = build_sarif(findings, model_path, model)
         doc["runs"][0]["tool"]["driver"]["rules"] = [
             {"id": r.name, "shortDescription": {"text": r.message}} for r in rules
         ]

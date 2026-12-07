@@ -6,6 +6,7 @@ from typing import Any
 
 from . import __version__
 from .lint import RULES
+from .metadata import Model
 
 REPO_URL = "https://github.com/SourinRakshit-ai/aibi-toolkit"
 
@@ -14,18 +15,38 @@ def _escape(part: str) -> str:
     return part.replace("~", "~0").replace("/", "~1")
 
 
+def _measure_pointers(model: Model) -> dict[tuple[str, str], str]:
+    """Map (table, measure) pairs to RFC 6901 pointers using array indices."""
+    out: dict[tuple[str, str], str] = {}
+    for table_index, table in enumerate(model.get("tables", [])):
+        table_name = str(table.get("name", "?"))
+        for measure_index, measure in enumerate(table.get("measures", [])):
+            out[(table_name, str(measure.get("name", "?")))] = (
+                f"#/tables/{table_index}/measures/{measure_index}"
+            )
+    return out
+
+
 def build_sarif(
-    findings: list[tuple[str, str, str, str]], model_path: str
+    findings: list[tuple[str, str, str, str]],
+    model_path: str,
+    model: Model | None = None,
 ) -> dict[str, Any]:
     """One-run SARIF 2.1.0 document for `aibi lint --sarif`.
 
-    Each finding is (table, measure, rule id, message). A JSON
-    Pointer fragment points at the measure in the model file's real
-    `tables[].measures[]` shape, with RFC 6901 escaping on name parts.
+    Each finding is (table, measure, rule id, message). With a model the
+    JSON Pointer fragment uses array indices, the only form that resolves
+    against `tables[].measures[]`. Without a model it falls back to name
+    segments with RFC 6901 escaping for callers that cannot resolve them.
     """
+    pointers = _measure_pointers(model) if model is not None else {}
     results: list[dict[str, Any]] = []
     for table, measure, rule_id, message in findings:
-        pointer = f"#/tables/{_escape(table)}/measures/{_escape(measure)}"
+        pointer = pointers.get((table, measure))
+        if pointer is None:
+            pointer = (
+                f"#/tables/{_escape(table)}/measures/{_escape(measure)}"
+            )
         results.append(
             {
                 "ruleId": rule_id,
