@@ -16,3 +16,15 @@ def test_sample_model_shape():
 def test_sample_csv(tmp_path):
     p = tmp_path / "s.csv"
     assert sample_csv(p, rows=5) == 5
+
+
+def test_sample_csv_uses_column_qualified_expressions(tmp_path):
+    from aibi_toolkit.csvio import import_measures
+    from aibi_toolkit.sample import sample_csv
+
+    path = tmp_path / "sample.csv"
+    sample_csv(path, rows=5)
+    for row in import_measures(path):
+        assert row["expression"] != "SUM()"
+        assert row["expression"].startswith("SUM('")
+        assert "'[Amount])" in row["expression"]

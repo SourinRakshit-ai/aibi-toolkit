@@ -46,7 +46,7 @@ def sample_csv(path: str | Path, rows: int = 20, seed: int = 42) -> int:
         {
             "table": rng.choice(["Sales", "Customer", "Product"]),
             "name": f"Measure {n}",
-            "expression": "SUM()",
+            "expression": f"SUM('{rng.choice(['Sales', 'Customer', 'Product'])}'[Amount])",
             "formatString": "" if n % 3 else "#,0",
         }
         for n in range(1, rows + 1)
