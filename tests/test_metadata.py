@@ -68,3 +68,12 @@ def test_measures_missing_format_and_deprecated_alias():
     }
     assert measures_missing_format(model) == ["Raw"]
     assert find_unused_measures(model) == measures_missing_format(model)
+
+
+def test_hidden_objects_includes_hidden_measures():
+    from aibi_toolkit.metadata import hidden_objects
+
+    model = {"tables": [{"name": "Sales", "columns": [{"name": "C", "isHidden": True}],
+                         "measures": [{"name": "Secret", "isHidden": True},
+                                      {"name": "Visible"}]}]}
+    assert hidden_objects(model) == ["column:C", "measure:Secret"]

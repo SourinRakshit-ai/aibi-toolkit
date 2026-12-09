@@ -98,6 +98,7 @@ def hidden_objects(model: Model) -> list[str]:
         if t.get("isHidden"):
             out.append(f"table:{t['name']}")
         out.extend(f"column:{c['name']}" for c in t.get("columns", []) if c.get("isHidden"))
+        out.extend(f"measure:{m['name']}" for m in t.get("measures", []) if m.get("isHidden"))
     return out
 
 
