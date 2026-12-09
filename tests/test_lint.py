@@ -300,3 +300,13 @@ def test_countrows_distinct_lint_matches_the_column_form_only():
     assert any("DISTINCTCOUNT" in f for f in flag("COUNTROWS( DISTINCT([Region]) )"))
     assert flag("COUNTROWS(DISTINCT('T'))") == []
     assert flag("COUNTROWS(VALUES('T'))") == []
+
+
+def test_raw_division_ignores_literals_and_comments():
+    flag = lint_dax
+    assert flag('[x] = "a/b"') == []
+    assert flag("[x] = 'T'[a/b]") == []
+    assert flag("// comment / here\n[x] := 1") == []
+    assert flag("-- / in a comment\n[x] := 1") == []
+    assert flag("[x] / [y]")
+    assert flag('"DIVIDE([x],[y])" + [a] / [b]')
