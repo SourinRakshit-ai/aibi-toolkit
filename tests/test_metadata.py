@@ -77,3 +77,10 @@ def test_hidden_objects_includes_hidden_measures():
                          "measures": [{"name": "Secret", "isHidden": True},
                                       {"name": "Visible"}]}]}
     assert hidden_objects(model) == ["column:C", "measure:Secret"]
+
+
+def test_list_tables_tolerates_a_nameless_table():
+    from aibi_toolkit.metadata import list_tables
+
+    model = {"tables": [{"name": "Sales"}, {"measures": []}]}
+    assert list_tables(model) == ["Sales", "?"]

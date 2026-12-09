@@ -30,7 +30,7 @@ def load_model(path: str) -> Model:
 
 def list_tables(model: Model) -> list[str]:
     """Return all table names in the model."""
-    return [t["name"] for t in model.get("tables", [])]
+    return [str(t.get("name", "?")) for t in model.get("tables", [])]
 
 
 def list_measures(model: Model, table: str | None = None) -> list[Measure]:
