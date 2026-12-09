@@ -16,3 +16,4 @@ Rules:
 | divert-by-DIVIDE      | divide-by-zero errors      |
 | no IFERROR            | hides real failures        |
 | no bare ALLSELECTED() | ambiguous in visuals       |
+| drop BLANK() in sums  | additive identity          |

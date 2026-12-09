@@ -175,7 +175,7 @@ def test_sarif_document_shape_and_attribution():
     assert doc["$schema"].endswith("sarif-2.1.0.json")
     run = doc["runs"][0]
     assert run["tool"]["driver"]["name"] == "aibi-toolkit"
-    assert len(run["tool"]["driver"]["rules"]) == 20
+    assert len(run["tool"]["driver"]["rules"]) == 21
     ids = [r["ruleId"] for r in run["results"]]
     assert ids == ["raw_division", "double_negation"]
     uri = run["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
@@ -310,3 +310,12 @@ def test_raw_division_ignores_literals_and_comments():
     assert flag("-- / in a comment\n[x] := 1") == []
     assert flag("[x] / [y]")
     assert flag('"DIVIDE([x],[y])" + [a] / [b]')
+
+
+def test_blank_addition_lint_rule():
+    flag = lint_dax
+    assert any("additive identity" in f for f in flag("BLANK() + [x]"))
+    assert any("additive identity" in f for f in flag("[x] + BLANK()"))
+    assert flag("BLANK() - [x]") == []
+    assert flag("[x] * BLANK()") == []
+    assert flag("[x] + 0") == []
