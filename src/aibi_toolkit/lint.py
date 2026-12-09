@@ -35,6 +35,14 @@ RULES: tuple[Rule, ...] = (
         r"CALCULATE\(\[\]\)",
         "empty CALCULATE filter",
     ),
+    Rule(
+        "blank_addition",
+        (
+            r"\bBLANK\s*\(\s*\)\s*\+\s*(?:\[[^\]]+\]|'[^']*'|[A-Za-z_]\w*)"
+            r"|(?:\[[^\]]+\]|'[^']*'|[A-Za-z_]\w*)\s*\+\s*BLANK\s*\(\s*\)"
+        ),
+        "BLANK() + x is x — BLANK is the additive identity; write the other expression directly",
+    ),
     Rule("iferror", r"\bIFERROR\b", "IFERROR hides real errors; handle specific cases"),
     Rule(
         "countrows_values",
