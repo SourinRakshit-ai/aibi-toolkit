@@ -42,13 +42,15 @@ def sample_csv(path: str | Path, rows: int = 20, seed: int = 42) -> int:
     """Write a demo measures CSV; returns row count."""
     from .csvio import export_measures
     rng = random.Random(seed)
-    rows_data = [
-        {
-            "table": rng.choice(["Sales", "Customer", "Product"]),
-            "name": f"Measure {n}",
-            "expression": f"SUM('{rng.choice(['Sales', 'Customer', 'Product'])}'[Amount])",
-            "formatString": "" if n % 3 else "#,0",
-        }
-        for n in range(1, rows + 1)
-    ]
+    rows_data = []
+    for n in range(1, rows + 1):
+        table_name = rng.choice(["Sales", "Customer", "Product"])
+        rows_data.append(
+            {
+                "table": table_name,
+                "name": f"Measure {n}",
+                "expression": f"SUM('{table_name}'[Amount])",
+                "formatString": "" if n % 3 else "#,0",
+            }
+        )
     return export_measures(rows_data, path)

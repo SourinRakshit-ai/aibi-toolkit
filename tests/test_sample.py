@@ -27,4 +27,4 @@ def test_sample_csv_uses_column_qualified_expressions(tmp_path):
     for row in import_measures(path):
         assert row["expression"] != "SUM()"
         assert row["expression"].startswith("SUM('")
-        assert "'[Amount])" in row["expression"]
+        assert row["expression"] == f"SUM('{row['table']}'[Amount])"
