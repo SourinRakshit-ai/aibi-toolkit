@@ -121,6 +121,25 @@ RULES: tuple[Rule, ...] = (
     ),
 )
 
+_NON_CODE_RE = re.compile(
+    r'"(?:[^"]|"")*"'                  # string literal
+    r"|'(?:[^']|'')*'"                    # quoted table name
+    r"|\[[^\]]*(?:\]\][^\]]*)*\]"      # bracketed column
+    r"|//[^\n]*|--[^\n]*"                 # line comments
+    r"|/\*.*?\*/",                       # block comment
+    re.DOTALL,
+)
+
+
+def _blank_non_code(expression: str) -> str:
+    """Replace literals and comments with placeholder characters of equal length.
+
+    Underscores keep the following-token lookahead in the division rule
+    from mistaking a blanked column for a constant or end of expression.
+    """
+    return _NON_CODE_RE.sub(lambda match: "_" * len(match.group(0)), expression)
+
+
 _COMPILED: tuple[tuple[Rule, re.Pattern[str]], ...] = tuple(
     (rule, re.compile(rule.pattern, re.IGNORECASE)) for rule in RULES
 )
@@ -133,9 +152,10 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
         if rule.name == "raw_division":
             # A constant denominator cannot vary with filter context, so
             # it cannot divide by zero — only flag variable denominators.
-            stripped = re.sub(r"(?i)\bDIVIDE\s*\([^()]*\)", "", expression)
+            code = _blank_non_code(expression)
+            stripped = re.sub(r"(?i)\bDIVIDE\s*\([^()]*\)", "", code)
             variable_slash = re.search(r"/\s*(?![\d\s]*(?:\)|,|$))", stripped)
-            if variable_slash and not re.search(r"(?i)\bDIVIDE\s*\(", expression):
+            if variable_slash and not re.search(r"(?i)\bDIVIDE\s*\(", code):
                 findings.append((rule.name, rule.message))
         elif compiled.search(expression):
             findings.append((rule.name, rule.message))
