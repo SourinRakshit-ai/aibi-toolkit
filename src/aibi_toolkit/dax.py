@@ -34,7 +34,8 @@ def build_distinctcount_measure(table: str, column: str, name: str) -> str:
 
 def build_safe_ratio(numerator: str, denominator: str, name: str, alt: str = "0") -> str:
     """Ratio wrapped in DIVIDE so divide-by-zero never errors."""
-    return f"{name} =\nDIVIDE([{numerator}], [{denominator}], {alt})"
+    fallback = alt if alt.strip() else "0"
+    return f"{name} =\nDIVIDE([{numerator}], [{denominator}], {fallback})"
 
 
 def build_ytd_measure(base: str, date_column: str, name: str) -> str:

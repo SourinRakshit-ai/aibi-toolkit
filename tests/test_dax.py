@@ -64,3 +64,14 @@ def test_column_ref_preserves_existing_dax_references():
     assert column_ref("'Calendar'[Date]") == "'Calendar'[Date]"
     assert column_ref("[Date]") == "[Date]"
     assert column_ref("Dates.Date") == "'Dates'[Date]"
+
+
+def test_safe_ratio_falls_back_for_an_empty_alternate():
+    from aibi_toolkit.dax import build_safe_ratio
+
+    assert "DIVIDE([Revenue], [Cost], 0)" in build_safe_ratio(
+        "Revenue", "Cost", "Margin", alt="   "
+    )
+    assert "DIVIDE([Revenue], [Cost], BLANK())" in build_safe_ratio(
+        "Revenue", "Cost", "Margin", alt="BLANK()"
+    )
