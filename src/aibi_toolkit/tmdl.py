@@ -24,17 +24,37 @@ def _strip_desc(line: str) -> str | None:
     return None
 
 
+def _split_measure_assignment(rest: str) -> tuple[str, str] | None:
+    """Split `Name = expr`, ignoring `=` inside a quoted name."""
+    rest = rest.strip()
+    if rest.startswith("'"):
+        index = 1
+        while index < len(rest):
+            if rest[index] == "'":
+                if index + 1 < len(rest) and rest[index + 1] == "'":
+                    index += 2
+                    continue
+                break
+            index += 1
+        if index >= len(rest):
+            return None
+        head, tail = rest[: index + 1], rest[index + 1 :].lstrip()
+        if not tail.startswith("="):
+            return None
+        return head, tail[1:].strip()
+    head, sep, tail = rest.partition("=")
+    return (head, tail.strip()) if sep else None
+
+
 def _parse_measure_name(line: str) -> tuple[str, str] | None:
     """Parse `measure 'Name' = <start-of-expr>` or `measure Name = <start-of-expr>`."""
     m = re.match(r"^(?P<comment>\s*)(?P<kw>measure)\s+(?P<rest>.*)$", line, re.IGNORECASE)
     if not m:
         return None
-    rest = m.group("rest")
-    if "=" not in rest:
+    parts = _split_measure_assignment(m.group("rest"))
+    if parts is None:
         return None
-    head, sep, tail = rest.partition("=")
-    if sep != "=":
-        return None
+    head, tail = parts
     return _tmdl_name(head.strip()), tail.strip()
 
 

@@ -116,3 +116,12 @@ def test_summary_and_tables_json_output(capsys, tmp_path):
 
     assert main(["tables", str(model), "--json"]) == 0
     assert _json.loads(capsys.readouterr().out.strip()) == ["Customer", "Sales"]
+
+
+def test_measure_name_with_equals_sign_is_parsed_correctly():
+    from aibi_toolkit.tmdl import _parse_measure_name
+
+    assert _parse_measure_name("measure 'A = B' = [x] + 1") == ("A = B", "[x] + 1")
+    assert _parse_measure_name("measure 'A''B' = SUM([x])") == ("A'B", "SUM([x])")
+    assert _parse_measure_name("measure Calc = [x]") == ("Calc", "[x]")
+    assert _parse_measure_name("measure 'Broken = [x]") is None
