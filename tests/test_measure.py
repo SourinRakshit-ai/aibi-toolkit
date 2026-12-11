@@ -138,3 +138,16 @@ def test_format_key_recognises_every_supported_currency_symbol():
         assert format_key_from_format(currency_format(code)) == "currency", code
     assert format_key_from_format("0.0%") == "percent"
     assert format_key_from_format("#,0") == "number"
+
+
+def test_format_builders_reject_negative_decimals():
+    import pytest
+
+    from aibi_toolkit.measure import currency_format, percent_format, thousands_format
+
+    for build in (percent_format, thousands_format, lambda d: currency_format("USD", d)):
+        with pytest.raises(ValueError, match="decimals must be non-negative"):
+            build(-1)
+    assert percent_format(0) == "0%"
+    assert thousands_format(0) == "#,0"
+    assert currency_format("USD", 0) == "$#,0"
