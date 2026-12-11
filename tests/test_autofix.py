@@ -14,3 +14,13 @@ def test_autofix_model():
     r = autofix_model(model)
     assert r["count"] >= 1
     assert model["tables"][0]["measures"][0]["formatString"] == "$#,0.00"
+
+
+def test_truncate_rejects_negative_limits():
+    import pytest
+
+    from aibi_toolkit.autofix import truncate
+
+    with pytest.raises(ValueError, match="limit must be non-negative"):
+        truncate("abcdef", -1)
+    assert truncate("abcdef", 3) == "abc"

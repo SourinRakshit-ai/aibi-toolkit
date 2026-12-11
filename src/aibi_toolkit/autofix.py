@@ -15,6 +15,8 @@ def fix_measure_name(name: str) -> str:
 
 def truncate(name: str, limit: int = 64) -> str:
     """Truncate without trailing separators."""
+    if limit < 0:
+        raise ValueError(f"limit must be non-negative, got {limit}")
     out = name[:limit].rstrip()
     while out and out[-1] in "-_ ":
         out = out[:-1].rstrip()
