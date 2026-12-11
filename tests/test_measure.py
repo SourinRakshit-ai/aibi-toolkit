@@ -129,3 +129,12 @@ def test_smart_format_uses_the_magnitude_of_negative_values():
     assert smart_format(-1e6, "EUR") == smart_format(1e6, "EUR")
     assert smart_format(-0.5) == "0.00%"
     assert smart_format(-5) == "#,0.00"
+
+
+def test_format_key_recognises_every_supported_currency_symbol():
+    from aibi_toolkit.measure import currency_format, format_key_from_format
+
+    for code in ("USD", "EUR", "GBP", "INR"):
+        assert format_key_from_format(currency_format(code)) == "currency", code
+    assert format_key_from_format("0.0%") == "percent"
+    assert format_key_from_format("#,0") == "number"

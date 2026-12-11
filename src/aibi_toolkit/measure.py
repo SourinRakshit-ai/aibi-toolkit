@@ -119,7 +119,7 @@ def format_key_from_format(fmt: str) -> str:
     """Map a format string to a stable category key for grouping."""
     if fmt.endswith("%"):
         return "percent"
-    if fmt.count(",") and "$" in fmt:
+    if fmt.count(",") and any(symbol in fmt for symbol in CURRENCY_SYMBOLS.values()):
         return "currency"
     return "number"
 
