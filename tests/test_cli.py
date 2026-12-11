@@ -108,3 +108,14 @@ def test_report_rejects_unknown_rule(model_path, capsys):
     out = str(model_path) + ".md"
     assert dispatch_argv("report", model_path, out, "--rule", "nope") == 2
     assert "unknown audit rule nope" in capsys.readouterr().err
+
+
+def test_malformed_model_shapes_exit_two_without_a_traceback(tmp_path, capsys):
+    bad = {"tables": [{"name": "T", "measures": ["x"]}]}
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(bad), encoding="utf-8")
+    for command in ("summary", "audit", "lint", "tables"):
+        with pytest.raises(SystemExit) as exit_info:
+            main([command, str(path)])
+        assert exit_info.value.code == 2, command
+        assert "tables[0].measures[0] must be an object" in capsys.readouterr().err

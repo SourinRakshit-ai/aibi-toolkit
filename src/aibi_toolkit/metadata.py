@@ -11,6 +11,36 @@ Measure = dict[str, Any]
 Table = dict[str, Any]
 
 
+def _check_list_of_objects(owner: str, key: str, value: object) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        raise TypeError(f"{owner}{key} must be a list")
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            raise TypeError(f"{owner}{key}[{index}] must be an object")
+    return value
+
+
+def validate_model(data: object) -> Model:
+    """Check a model dump's shape; raise TypeError naming the first bad part.
+
+    The top level must be an object. A present `tables`, per-table
+    `columns` / `measures`, and `relationships` must each be a list of
+    objects. Missing keys are fine (partial dumps are legal); wrong
+    types are input errors with a path like `tables[0].measures`.
+    """
+    if not isinstance(data, dict):
+        raise TypeError("model dump must be a JSON object")
+    if "tables" in data:
+        tables = _check_list_of_objects("", "tables", data["tables"])
+        for t_index, table in enumerate(tables):
+            for key in ("columns", "measures"):
+                if key in table:
+                    _check_list_of_objects(f"tables[{t_index}].", key, table[key])
+    if "relationships" in data:
+        _check_list_of_objects("", "relationships", data["relationships"])
+    return data
+
+
 def load_model(path: str) -> Model:
     """Load a model from disk.
 
@@ -22,10 +52,7 @@ def load_model(path: str) -> Model:
     if p.is_dir():
         from .tmdl import load_pbip
         return load_pbip(p)
-    data = json.loads(p.read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise TypeError("model dump must be a JSON object")
-    return data
+    return validate_model(json.loads(p.read_text(encoding="utf-8")))
 
 
 def list_tables(model: Model) -> list[str]:
