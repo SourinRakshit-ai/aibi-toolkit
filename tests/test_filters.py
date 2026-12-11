@@ -19,3 +19,10 @@ def test_topn_uses_the_requested_column():
 def test_isfiltered_check_names_a_column():
     dax = build_isfiltered_check("Sales.Region", "Region Filtered")
     assert "IF(ISFILTERED('Sales'[Region]), 1, 0)" in dax
+
+
+def test_contains_filter_escapes_quotes_in_values():
+    from aibi_toolkit.filters import build_contains_filter
+
+    dax = build_contains_filter("Sales", "Region", ['O"Brien', "East"])
+    assert 'IN {"O""Brien", "East"}' in dax
