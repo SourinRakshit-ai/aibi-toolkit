@@ -14,7 +14,11 @@ def mermaid_er(model: Model) -> str:
     return "\n".join(lines)
 
 def _safe(name: str) -> str:
-    return name.replace(" ", "_") or "Unknown"
+    """Map a model name to a Mermaid-safe identifier."""
+    cleaned = "".join(
+        ch if (ch.isalnum() or ch == "_") else "_" for ch in name
+    )
+    return cleaned or "Unknown"
 
 def mermaid_tables(model: Model, limit: int = 20) -> str:
     """Render the first N tables as a mermaid graph for top-level shape."""

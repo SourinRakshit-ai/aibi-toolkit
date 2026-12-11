@@ -18,3 +18,14 @@ def test_mermaid_tables_skips_edges_outside_the_rendered_slice():
     text = mermaid_tables(model, limit=3)
     assert "T0 --> T24" not in text
     assert "T24" not in text
+
+
+def test_mermaid_er_sanitises_special_characters():
+    from aibi_toolkit.diagram import mermaid_er
+
+    text = mermaid_er({
+        "relationships": [{"fromTable": "A|B", "toTable": "C}D"}]
+    })
+    assert "A_B ||--o{ C_D : has" in text
+    assert "A|B" not in text
+    assert "C}D" not in text
