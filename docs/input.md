@@ -8,8 +8,11 @@ single path argument. `<path>` may be one of two shapes:
 Produced by your model tool (Power BI Desktop, Tabular Editor, or the JSON
 export in the Semantic Model Explorer). Top-level shape: an object with
 `tables` and optional `relationships`, where each entry has `measures`,
-`columns`, `name`, etc. JSON that fails a top-level shape check exits `2`
-with a single-line stderr reason.
+`columns`, `name`, etc. JSON that fails a shape check exits `2`
+with a single-line stderr reason. The check covers the top level and the
+nested lists: `tables`, each table's `columns` and `measures`, and
+`relationships` must be lists of objects, and the message names the first
+bad part, for example `tables[0].measures must be a list`.
 
 ```bash
 aibi summary model.json
