@@ -6,23 +6,40 @@ from .metadata import Model
 
 """Profile a model's expression complexity and weight."""
 
+import re
+
 EXPRESSION_WEIGHTS = {
     None: 0,
     "": 0,
 }
+
+_NON_CODE_RE = re.compile(
+    r'"(?:[^"]|"")*"'                  # string literal
+    r"|'(?:[^']|'')*'"                    # quoted table name
+    r"|\[[^\]]*(?:\]\][^\]]*)*\]"      # bracketed column
+    r"|//[^\n]*|--[^\n]*"                 # line comments
+    r"|/\*.*?\*/",                       # block comment
+    re.DOTALL,
+)
+
+
+def _code_only(expression: str) -> str:
+    """Blank literals and comments so keyword counts see only code."""
+    return _NON_CODE_RE.sub(lambda match: " " * len(match.group(0)), expression)
 
 
 def expression_weight(expression: str) -> int:
     """Rough complexity score for a DAX expression."""
     if not expression:
         return 0
-    weight = 1
-    lowered = expression.lower()
-    weight += lowered.count("calculate(")
-    weight += lowered.count("filter(")
-    weight += lowered.count("var ")
-    weight += lowered.count("return")
-    return weight
+    code = _code_only(expression)
+    return (
+        1
+        + len(re.findall(r"\bCALCULATE\s*\(", code, re.IGNORECASE))
+        + len(re.findall(r"\bFILTER\s*\(", code, re.IGNORECASE))
+        + len(re.findall(r"\bVAR\b", code, re.IGNORECASE))
+        + len(re.findall(r"\bRETURN\b", code, re.IGNORECASE))
+    )
 
 
 def profile_model(model: Model) -> dict[str, Any]:

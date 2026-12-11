@@ -21,3 +21,13 @@ def test_weight_tier():
     assert weight_tier(1) == "light"
     assert weight_tier(4) == "medium"
     assert weight_tier(7) == "heavy"
+
+
+def test_expression_weight_ignores_names_strings_and_comments():
+    from aibi_toolkit.profile import expression_weight
+
+    assert expression_weight("SUM('Returned'[Amount])") == 1
+    assert expression_weight('SUM("return")') == 1
+    assert expression_weight("[x] /* return */") == 1
+    assert expression_weight("VAR x = 1 RETURN x") == 3
+    assert expression_weight("CALCULATE(FILTER(1, 1), 1)") == 3
