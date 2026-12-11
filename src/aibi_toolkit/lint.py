@@ -43,6 +43,11 @@ RULES: tuple[Rule, ...] = (
         ),
         "BLANK() + x is x — BLANK is the additive identity; write the other expression directly",
     ),
+    Rule(
+        "empty_in",
+        r"\bIN\s*\{\s*\}",
+        "x IN {} is always FALSE — an empty list has no members to match",
+    ),
     Rule("iferror", r"\bIFERROR\b", "IFERROR hides real errors; handle specific cases"),
     Rule(
         "countrows_values",
@@ -164,6 +169,9 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
             stripped = re.sub(r"(?i)\bDIVIDE\s*\([^()]*\)", "", code)
             variable_slash = re.search(r"/\s*(?![\d\s]*(?:\)|,|$))", stripped)
             if variable_slash and not re.search(r"(?i)\bDIVIDE\s*\(", code):
+                findings.append((rule.name, rule.message))
+        elif rule.name == "empty_in":
+            if compiled.search(_blank_non_code(expression)):
                 findings.append((rule.name, rule.message))
         elif compiled.search(expression):
             findings.append((rule.name, rule.message))
