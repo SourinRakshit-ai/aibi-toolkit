@@ -17,3 +17,4 @@ Rules:
 | no IFERROR            | hides real failures        |
 | no bare ALLSELECTED() | ambiguous in visuals       |
 | drop BLANK() in sums  | additive identity          |
+| no IN {}              | constant FALSE             |
