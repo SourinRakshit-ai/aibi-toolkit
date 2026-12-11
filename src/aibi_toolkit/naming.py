@@ -144,6 +144,8 @@ def a_or_an(word: str) -> str:
 
 def pluralize(word: str) -> str:
     """Naive pluralization for table names."""
+    if not word:
+        return word
     if word.endswith(("s", "x", "ch", "sh")):
         return word + "es"
     if word.endswith("y") and len(word) > 1 and word[-2] not in VOWELS:

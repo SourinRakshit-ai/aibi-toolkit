@@ -122,3 +122,11 @@ def test_casing_helpers_split_acronym_boundaries():
     assert kebab_case("XMLHttpRequest") == "xml-http-request"
     assert to_snake_case("salesAmountYTD") == "sales_amount_ytd"
     assert to_snake_case("Total Sales.Amount") == "total_sales_amount"
+
+
+def test_pluralize_leaves_an_empty_name_empty():
+    from aibi_toolkit.naming import pluralize
+
+    assert pluralize("") == ""
+    assert pluralize("Day") == "Days"
+    assert pluralize("Category") == "Categories"
