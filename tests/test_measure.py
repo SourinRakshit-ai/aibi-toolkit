@@ -120,3 +120,12 @@ def test_human_readable_negative_zero_renders_zero():
     assert human_readable(-0.0) == "0"
     assert human_readable(0.0) == "0"
     assert human_readable(-1) == "-1"
+
+
+def test_smart_format_uses_the_magnitude_of_negative_values():
+    from aibi_toolkit.measure import smart_format
+
+    assert smart_format(-5000) == smart_format(5000) == "$#,0.00"
+    assert smart_format(-1e6, "EUR") == smart_format(1e6, "EUR")
+    assert smart_format(-0.5) == "0.00%"
+    assert smart_format(-5) == "#,0.00"
