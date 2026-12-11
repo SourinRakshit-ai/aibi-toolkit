@@ -45,3 +45,12 @@ def test_booleans_are_not_valid_integer_settings():
     assert validate_config({**base, "percent_decimals": False}) == [
         "percent_decimals must be an integer 0-4"
     ]
+
+
+def test_fallback_toml_keeps_hashes_inside_quoted_values():
+    from aibi_toolkit.config import _parse_simple_toml
+
+    data = _parse_simple_toml(
+        '[aibi]\nname = "a # b"  # trailing note\npath = \'x#y\'\nsize = 64 # comment\n'
+    )
+    assert data["aibi"] == {"name": "a # b", "path": "x#y", "size": 64}

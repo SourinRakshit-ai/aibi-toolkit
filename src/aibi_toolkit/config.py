@@ -17,12 +17,26 @@ DEFAULTS: dict[str, str | int] = {
 }
 
 
+def _strip_comment(raw: str) -> str:
+    """Drop a trailing `# comment`, ignoring hashes inside quoted values."""
+    quote: str | None = None
+    for index, ch in enumerate(raw):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+        elif ch == "#":
+            return raw[:index]
+    return raw
+
+
 def _parse_simple_toml(text: str) -> dict[str, Any]:
     """Minimal [section] key = value parser for when tomllib is unavailable."""
     data: dict[str, dict[str, Any]] = {}
     section: str | None = None
     for raw in text.splitlines():
-        line = raw.split("#", 1)[0].strip()
+        line = _strip_comment(raw).strip()
         if not line:
             continue
         if line.startswith("[") and line.endswith("]"):
