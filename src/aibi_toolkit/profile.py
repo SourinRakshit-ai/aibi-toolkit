@@ -50,8 +50,9 @@ def profile_model(model: Model) -> dict[str, Any]:
     if not weights:
         return {"count": 0, "max": 0, "avg": 0, "heavy": []}
     avg = round(sum(weights) / len(weights), 1)
+    from .metadata import name_of
     heavy = [
-        m["name"] for m in measures
+        name_of(m) for m in measures
         if expression_weight(m.get("expression", "")) >= 5
     ]
     return {"count": len(weights), "max": weights[-1], "avg": avg, "heavy": heavy}
@@ -59,10 +60,10 @@ def profile_model(model: Model) -> dict[str, Any]:
 
 def heavy_meaning_change(model: Model) -> dict[str, Any]:
     """Profile with a stricter 'heavy' threshold for reports."""
-    from .metadata import list_measures
+    from .metadata import list_measures, name_of
     measures = list_measures(model)
-    heavy = [
-        {"name": m["name"], "weight": expression_weight(m.get("expression", ""))}
+    heavy: list[dict[str, Any]] = [
+        {"name": name_of(m), "weight": expression_weight(m.get("expression", ""))}
         for m in measures
     ]
     heavy.sort(key=lambda x: -x["weight"])

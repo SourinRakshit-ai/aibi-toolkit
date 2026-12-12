@@ -4,7 +4,7 @@ from .metadata import Model
 
 """Model hygiene audits for semantic models."""
 
-from .metadata import list_measures
+from .metadata import list_measures, name_of
 
 
 def audit_measures(model: Model) -> dict[str, list[str]]:
@@ -17,13 +17,14 @@ def audit_measures(model: Model) -> dict[str, list[str]]:
     }
     seen: set[str] = set()
     for m in measures:
+        name = name_of(m)
         if not m.get("formatString"):
-            findings["missing_format"].append(m["name"])
-        if m["name"].lower() in seen:
-            findings["duplicate_names"].append(m["name"])
-        seen.add(m["name"].lower())
-        if len(m["name"]) > 64:
-            findings["long_names"].append(m["name"])
+            findings["missing_format"].append(name)
+        if name.lower() in seen:
+            findings["duplicate_names"].append(name)
+        seen.add(name.lower())
+        if len(name) > 64:
+            findings["long_names"].append(name)
     return findings
 
 def score_from_findings(findings: dict[str, list[str]], measure_count: int) -> int:
@@ -43,8 +44,9 @@ def audit_tables(model: Model) -> dict[str, list[str]]:
     """Table-level findings: name issues and empty tables."""
     out: dict[str, list[str]] = {"empty": [], "bad_names": []}
     for t in model.get("tables", []):
+        name = name_of(t)
         if not t.get("columns") and not t.get("measures"):
-            out["empty"].append(t["name"])
-        if t["name"] != t["name"].strip() or "  " in t["name"]:
-            out["bad_names"].append(t["name"])
+            out["empty"].append(name)
+        if name != name.strip() or "  " in name:
+            out["bad_names"].append(name)
     return out

@@ -133,3 +133,13 @@ def test_synth_rejects_a_table_count_below_one(tmp_path, capsys):
         assert not out.exists()
     assert main(["synth", str(out), "--tables", "1"]) == 0
     assert out.exists()
+
+
+def test_nameless_measures_do_not_crash_the_commands(tmp_path, capsys):
+    path = tmp_path / "nameless.json"
+    path.write_text(json.dumps(
+        {"tables": [{"name": "T", "measures": [{"expression": "SUM(x)"}]}]}
+    ), encoding="utf-8")
+    for command in ("audit", "fix", "lint", "profile", "summary", "tables", "diagram"):
+        assert main([command, str(path)]) in (0, 1), command
+        capsys.readouterr()

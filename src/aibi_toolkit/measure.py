@@ -63,7 +63,7 @@ def format_report(model: dict[str, Any], path: str | Path) -> None:
         for t in model.get("tables", []):
             for m in t.get("measures", []):
                 if m.get("expression", "").startswith("SUM"):
-                    w.writerow([t["name"], m["name"], "#,0.00"])
+                    w.writerow([t.get("name", "?"), m.get("name", "?"), "#,0.00"])
 
 
 def merge_formats(*maps: dict[str, str]) -> dict[str, str]:
