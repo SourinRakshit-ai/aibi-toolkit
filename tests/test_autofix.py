@@ -24,3 +24,14 @@ def test_truncate_rejects_negative_limits():
     with pytest.raises(ValueError, match="limit must be non-negative"):
         truncate("abcdef", -1)
     assert truncate("abcdef", 3) == "abc"
+
+
+def test_suggest_format_matches_whole_count_functions():
+    from aibi_toolkit.autofix import suggest_format
+
+    assert suggest_format("COUNTROWS(T)") == "#,0"
+    assert suggest_format("COUNT([x])") == "#,0"
+    assert suggest_format("DISTINCTCOUNT([x])") == "#,0"
+    assert suggest_format("DISCOUNT([x])") == "$#,0.00"
+    assert suggest_format("SUM([Discount])") == "$#,0.00"
+    assert suggest_format("SUM([Rate %])") == "0.0%"

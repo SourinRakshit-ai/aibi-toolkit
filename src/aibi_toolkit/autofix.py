@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .metadata import Model
@@ -27,7 +28,7 @@ def suggest_format(expression: str) -> str:
     """Suggest a format string from a measure expression."""
     from .naming import expand_abbreviations
     lowered = expression.lower()
-    if any(k in lowered for k in ("divide", "distinctcount", "count(")):
+    if re.search(r"\b(?:divide|distinctcount|countrows|counta?x?|countblank)\s*\(", lowered):
         return "#,0"
     if "%" in expand_abbreviations(lowered)[:40]:
         return "0.0%"
