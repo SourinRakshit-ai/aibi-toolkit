@@ -5,14 +5,26 @@ from __future__ import annotations
 from .metadata import Model
 
 
+def _is_active(value: object) -> bool:
+    """Interpret `isActive`, accepting the strings hand-edited dumps use."""
+    if isinstance(value, str):
+        return value.strip().lower() not in {"false", "0", "no", ""}
+    return bool(value)
+
+
+def _is_bidirectional(value: object) -> bool:
+    """True for `both` in any case and for TOM's `bothDirections`."""
+    return isinstance(value, str) and value.strip().lower() in {"both", "bothdirections"}
+
+
 def check_relationships(model: Model) -> dict[str, list[str]]:
-    """Find inactive and many-to-many unsafe relationships."""
+    """Find inactive and bidirectional (many-to-many unsafe) relationships."""
     out: dict[str, list[str]] = {"inactive": [], "bidirectional": []}
     for r in model.get("relationships", []):
         label = f"{r.get('fromTable')} -> {r.get('toTable')}"
-        if not r.get("isActive", True):
+        if not _is_active(r.get("isActive", True)):
             out["inactive"].append(label)
-        if r.get("crossFilterDirection") == "both":
+        if _is_bidirectional(r.get("crossFilterDirection")):
             out["bidirectional"].append(label)
     return out
 

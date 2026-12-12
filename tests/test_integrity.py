@@ -40,3 +40,19 @@ def test_role_playing():
         {"fromTable": "Orders", "toTable": "Date"},
     ]}
     assert role_playing_dimensions(model)["Date"] == ["Sales", "Orders"]
+
+
+def test_check_relationships_accepts_common_spellings():
+    from aibi_toolkit.integrity import check_relationships
+
+    model = {"relationships": [
+        {"fromTable": "A", "toTable": "B", "crossFilterDirection": "Both"},
+        {"fromTable": "C", "toTable": "D", "crossFilterDirection": "bothDirections"},
+        {"fromTable": "E", "toTable": "F", "isActive": "false"},
+        {"fromTable": "G", "toTable": "H", "isActive": False},
+        {"fromTable": "I", "toTable": "J", "isActive": True, "crossFilterDirection": "one"},
+        {"fromTable": "K", "toTable": "L", "isActive": "true"},
+    ]}
+    found = check_relationships(model)
+    assert found["bidirectional"] == ["A -> B", "C -> D"]
+    assert found["inactive"] == ["E -> F", "G -> H"]
