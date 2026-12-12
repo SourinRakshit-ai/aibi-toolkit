@@ -36,16 +36,33 @@ def suggest_format(expression: str) -> str:
 
 
 def autofix_model(model: Model) -> dict[str, Any]:
-    """Apply non-destructive fixes; returns a change log."""
+    """Apply non-destructive fixes; returns a change log.
+
+    A rename that would give a measure the same (case-insensitive) name
+    as another measure in its table is skipped and reported under
+    `skipped`, so distinct measures never collapse into duplicates.
+    """
     changes: list[str] = []
+    skipped: list[str] = []
     for t in model.get("tables", []):
-        for m in t.get("measures", []):
+        measures = t.get("measures", [])
+        for m in measures:
             if "name" in m:
                 fixed = fix_measure_name(str(m["name"]))
                 if fixed != m["name"]:
-                    changes.append(f"measure '{m['name']}' -> '{fixed}'")
-                    m["name"] = fixed
+                    taken = {
+                        str(other["name"]).lower()
+                        for other in measures
+                        if other is not m and "name" in other
+                    }
+                    if fixed.lower() in taken:
+                        skipped.append(
+                            f"measure '{m['name']}' kept: '{fixed}' is already used in this table"
+                        )
+                    else:
+                        changes.append(f"measure '{m['name']}' -> '{fixed}'")
+                        m["name"] = fixed
             if not m.get("formatString"):
                 m["formatString"] = suggest_format(m.get("expression", ""))
                 changes.append(f"format for '{m.get('name', '?')}' -> {m['formatString']}")
-    return {"changes": changes, "count": len(changes)}
+    return {"changes": changes, "count": len(changes), "skipped": skipped}
