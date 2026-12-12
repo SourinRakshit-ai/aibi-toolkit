@@ -143,3 +143,15 @@ def test_nameless_measures_do_not_crash_the_commands(tmp_path, capsys):
     for command in ("audit", "fix", "lint", "profile", "summary", "tables", "diagram"):
         assert main([command, str(path)]) in (0, 1), command
         capsys.readouterr()
+
+
+def test_fix_reports_skipped_renames(tmp_path, capsys):
+    path = tmp_path / "collide.json"
+    path.write_text(json.dumps({"tables": [{"name": "T", "measures": [
+        {"name": "Total 2", "formatString": "#,0"},
+        {"name": "Total 3", "formatString": "#,0"},
+    ]}]}), encoding="utf-8")
+    assert main(["fix", str(path), "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "fixed: measure 'Total 2' -> 'Total'" in out
+    assert "skipped: measure 'Total 3' kept" in out

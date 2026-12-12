@@ -139,6 +139,8 @@ def cmd_fix(model_path: str, dry_run: bool = False) -> int:
     result = autofix_model(model)
     for c in result["changes"]:
         print(f"fixed: {c}")
+    for note in result["skipped"]:
+        print(f"skipped: {note}")
     if not dry_run and result["count"]:
         print(json.dumps(model, indent=2))
     return 0 if result["count"] else 1

@@ -35,3 +35,28 @@ def test_suggest_format_matches_whole_count_functions():
     assert suggest_format("DISCOUNT([x])") == "$#,0.00"
     assert suggest_format("SUM([Discount])") == "$#,0.00"
     assert suggest_format("SUM([Rate %])") == "0.0%"
+
+
+def test_autofix_never_renames_measures_into_duplicates():
+    model = {"tables": [{"name": "T", "measures": [
+        {"name": "Total 2", "formatString": "#,0"},
+        {"name": "Total 3", "formatString": "#,0"},
+        {"name": "Other 2", "formatString": "#,0"},
+    ]}]}
+    result = autofix_model(model)
+    names = [m["name"] for m in model["tables"][0]["measures"]]
+    assert names == ["Total", "Total 3", "Other"]
+    assert len({n.lower() for n in names}) == len(names)
+    assert result["skipped"] == ["measure 'Total 3' kept: 'Total' is already used in this table"]
+    assert result["count"] == 2
+
+
+def test_autofix_collision_check_is_per_table_and_idempotent():
+    model = {"tables": [
+        {"name": "A", "measures": [{"name": "Total 2", "formatString": "#,0"}]},
+        {"name": "B", "measures": [{"name": "Total 3", "formatString": "#,0"}]},
+    ]}
+    first = autofix_model(model)
+    assert [t["measures"][0]["name"] for t in model["tables"]] == ["Total", "Total"]
+    assert first["skipped"] == []
+    assert autofix_model(model)["count"] == 0
