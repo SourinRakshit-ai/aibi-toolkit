@@ -194,7 +194,7 @@ def lint_model_findings(model: Model) -> list[tuple[str, str, str, str]]:
         table_name = str(table.get("name", "?"))
         for m in table.get("measures", []):
             for rule, message in lint_findings(str(m.get("expression", ""))):
-                out.append((table_name, str(m["name"]), rule, message))
+                out.append((table_name, str(m.get("name", "?")), rule, message))
     return out
 
 

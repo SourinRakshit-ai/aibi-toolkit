@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .metadata import Model
+from .metadata import Model, name_of
 
 """Mermaid ER-diagram export of model relationships."""
 
@@ -25,8 +25,8 @@ def mermaid_tables(model: Model, limit: int = 20) -> str:
     lines = ["graph TD"]
     shown = model.get("tables", [])[:limit]
     for i, t in enumerate(shown):
-        lines.append(f"    T{i}[{_safe(t['name'])}]")
-    names = [x["name"] for x in shown]
+        lines.append(f"    T{i}[{_safe(name_of(t))}]")
+    names = [name_of(x) for x in shown]
     for r in model.get("relationships", []):
         source, target = r.get("fromTable"), r.get("toTable")
         if source in names and target in names:

@@ -121,3 +121,57 @@ def test_load_model_accepts_partial_models(tmp_path):
         path = tmp_path / "ok.json"
         path.write_text(json.dumps(obj), encoding="utf-8")
         assert load_model(str(path)) == obj
+
+
+_NAMELESS = {
+    "tables": [
+        {"columns": [{"type": "calculated", "expression": "1", "isHidden": True}],
+         "measures": [{"expression": "SUM(x)", "isHidden": True}, {"expression": "[a] / [b]"}],
+         "isHidden": True},
+        {"name": "Named", "columns": [{"name": "c"}], "measures": [{"name": "M"}]},
+    ],
+    "relationships": [{"fromTable": "Named", "toTable": "Named"}],
+}
+
+
+def test_nameless_entries_degrade_to_a_placeholder_everywhere():
+    from aibi_toolkit.audit import audit_measures, audit_score, audit_tables
+    from aibi_toolkit.diagram import mermaid_tables
+    from aibi_toolkit.integrity import orphan_tables
+    from aibi_toolkit.lint import lint_model
+    from aibi_toolkit.metadata import (
+        calculated_columns,
+        hidden_objects,
+        list_measures,
+        measures_missing_format,
+        name_of,
+    )
+    from aibi_toolkit.profile import heavy_meaning_change, profile_model
+
+    assert name_of({}) == "?" and name_of({"name": "X"}) == "X"
+    assert audit_measures(_NAMELESS)["missing_format"] == ["?", "?", "M"]
+    assert audit_measures(_NAMELESS)["duplicate_names"] == ["?"]
+    assert 0 <= audit_score(_NAMELESS) <= 100
+    assert audit_tables(_NAMELESS)["empty"] == []
+    assert hidden_objects(_NAMELESS) == ["table:?", "column:?", "measure:?"]
+    assert calculated_columns(_NAMELESS)[0]["table"] == "?"
+    assert measures_missing_format(_NAMELESS) == ["?", "?", "M"]
+    assert [m["table"] for m in list_measures(_NAMELESS)][:2] == ["?", "?"]
+    assert orphan_tables(_NAMELESS) == ["?"]
+    assert "T0[_]" in mermaid_tables(_NAMELESS)
+    assert list(lint_model(_NAMELESS)) == ["?.?"]
+    assert profile_model(_NAMELESS)["count"] == 3
+    assert heavy_meaning_change(_NAMELESS)["worst"] >= 1
+
+
+def test_autofix_and_format_report_tolerate_nameless_measures(tmp_path):
+    from aibi_toolkit.autofix import autofix_model
+    from aibi_toolkit.measure import format_report
+
+    model = {"tables": [{"name": "T", "measures": [{"expression": "SUM(x)"}]}]}
+    result = autofix_model(model)
+    assert "name" not in model["tables"][0]["measures"][0]
+    assert result["changes"] == ["format for '?' -> $#,0.00"]
+    out = tmp_path / "formats.csv"
+    format_report(model, out)
+    assert 'T,?,"#,0.00"' in out.read_text(encoding="utf-8")

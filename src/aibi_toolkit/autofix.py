@@ -40,11 +40,12 @@ def autofix_model(model: Model) -> dict[str, Any]:
     changes: list[str] = []
     for t in model.get("tables", []):
         for m in t.get("measures", []):
-            fixed = fix_measure_name(m["name"])
-            if fixed != m["name"]:
-                changes.append(f"measure '{m['name']}' -> '{fixed}'")
-                m["name"] = fixed
+            if "name" in m:
+                fixed = fix_measure_name(str(m["name"]))
+                if fixed != m["name"]:
+                    changes.append(f"measure '{m['name']}' -> '{fixed}'")
+                    m["name"] = fixed
             if not m.get("formatString"):
                 m["formatString"] = suggest_format(m.get("expression", ""))
-                changes.append(f"format for '{m['name']}' -> {m['formatString']}")
+                changes.append(f"format for '{m.get('name', '?')}' -> {m['formatString']}")
     return {"changes": changes, "count": len(changes)}

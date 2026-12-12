@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .metadata import Model
+from .metadata import Model, name_of
 
 
 def _is_active(value: object) -> bool:
@@ -45,8 +45,8 @@ def orphan_tables(model: Model) -> list[str]:
         rel_tables.add(r.get("fromTable"))
         rel_tables.add(r.get("toTable"))
     return [
-        t["name"] for t in model.get("tables", [])
-        if t["name"] not in rel_tables and (t.get("columns") or t.get("measures"))
+        name_of(t) for t in model.get("tables", [])
+        if name_of(t) not in rel_tables and (t.get("columns") or t.get("measures"))
     ]
 
 

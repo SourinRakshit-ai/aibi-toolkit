@@ -11,6 +11,15 @@ Measure = dict[str, Any]
 Table = dict[str, Any]
 
 
+def name_of(item: dict[str, Any]) -> str:
+    """The item's name, or `?` for a nameless table, column or measure.
+
+    Partial and hand-edited dumps may omit `name`; every helper reads
+    names through this one function so they all degrade the same way.
+    """
+    return str(item.get("name", "?"))
+
+
 def _check_list_of_objects(owner: str, key: str, value: object) -> list[dict[str, Any]]:
     if not isinstance(value, list):
         raise TypeError(f"{owner}{key} must be a list")
@@ -57,17 +66,17 @@ def load_model(path: str) -> Model:
 
 def list_tables(model: Model) -> list[str]:
     """Return all table names in the model."""
-    return [str(t.get("name", "?")) for t in model.get("tables", [])]
+    return [name_of(t) for t in model.get("tables", [])]
 
 
 def list_measures(model: Model, table: str | None = None) -> list[Measure]:
     """List measures, optionally filtered to one table."""
     out: list[Measure] = []
     for t in model.get("tables", []):
-        if table and t["name"].lower() != table.lower():
+        if table and name_of(t).lower() != table.lower():
             continue
         for m in t.get("measures", []):
-            out.append({**m, "table": t["name"]})
+            out.append({**m, "table": name_of(t)})
     return out
 
 
@@ -84,7 +93,7 @@ def model_summary(model: Model) -> dict[str, int]:
 def measures_missing_format(model: Model) -> list[str]:
     """Names of measures with no `formatString` set."""
     return [
-        m["name"]
+        name_of(m)
         for t in model.get("tables", [])
         for m in t.get("measures", [])
         if not m.get("formatString")
@@ -123,16 +132,16 @@ def hidden_objects(model: Model) -> list[str]:
     out: list[str] = []
     for t in model.get("tables", []):
         if t.get("isHidden"):
-            out.append(f"table:{t['name']}")
-        out.extend(f"column:{c['name']}" for c in t.get("columns", []) if c.get("isHidden"))
-        out.extend(f"measure:{m['name']}" for m in t.get("measures", []) if m.get("isHidden"))
+            out.append(f"table:{name_of(t)}")
+        out.extend(f"column:{name_of(c)}" for c in t.get("columns", []) if c.get("isHidden"))
+        out.extend(f"measure:{name_of(m)}" for m in t.get("measures", []) if m.get("isHidden"))
     return out
 
 
 def calculated_columns(model: Model) -> list[dict[str, Any]]:
     """List calculated columns with their expressions."""
     return [
-        {"table": t["name"], "name": c["name"], "expression": c.get("expression", "")}
+        {"table": name_of(t), "name": name_of(c), "expression": c.get("expression", "")}
         for t in model.get("tables", [])
         for c in t.get("columns", [])
         if c.get("type") == "calculated"
