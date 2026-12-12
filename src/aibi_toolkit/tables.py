@@ -6,8 +6,9 @@ from typing import Any
 
 
 def _md_cell(value: object) -> str:
-    """Escape a pipe so GFM keeps the value in one table cell."""
-    return str(value).replace("|", "\\|")
+    """Escape a pipe and flatten line breaks so GFM keeps one cell per value."""
+    text = str(value).replace("|", "\\|")
+    return text.replace("\r\n", "<br>").replace("\n", "<br>").replace("\r", "<br>")
 
 
 def markdown_table(rows: list[dict[str, Any]], columns: list[str] | None = None) -> str:

@@ -28,3 +28,12 @@ def test_markdown_table_escapes_pipes_in_cells_and_headers():
     assert lines[0] == "| A\\|B |"
     assert lines[2] == "| C\\|D |"
     assert len(lines[0].replace("\\|", "").split("|")) == 3
+
+
+def test_markdown_table_renders_newlines_as_line_breaks():
+    from aibi_toolkit.tables import markdown_table
+
+    text = markdown_table([{"a": "x\ny", "b": "p\r\nq"}])
+    lines = text.splitlines()
+    assert len(lines) == 3
+    assert "x<br>y" in lines[2] and "p<br>q" in lines[2]
