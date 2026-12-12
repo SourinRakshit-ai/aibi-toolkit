@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 COMMANDS = (
     ("summary", "Print model summary counts"),
@@ -122,6 +123,4 @@ def _dispatch(args: argparse.Namespace) -> int:
     return 0
 
 if __name__ == "__main__":
-    import sys
-
     sys.exit(main())

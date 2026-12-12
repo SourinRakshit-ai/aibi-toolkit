@@ -119,3 +119,8 @@ def test_malformed_model_shapes_exit_two_without_a_traceback(tmp_path, capsys):
             main([command, str(path)])
         assert exit_info.value.code == 2, command
         assert "tables[0].measures[0] must be an object" in capsys.readouterr().err
+
+
+def test_lint_without_a_model_path_is_a_usage_error(capsys):
+    assert main(["lint"]) == 2
+    assert "lint needs a model path" in capsys.readouterr().err
