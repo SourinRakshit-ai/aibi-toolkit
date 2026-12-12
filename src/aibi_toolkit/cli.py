@@ -117,6 +117,9 @@ def _dispatch(args: argparse.Namespace) -> int:
             args.model, args.out, rule_names=getattr(args, "rule", None)
         )
     if args.command == "synth":
+        if args.tables < 1:
+            print("aibi: --tables must be at least 1", file=sys.stderr)
+            return 2
         return cli_internal.cmd_synth(args.out, args.tables)
     if args.command == "profile":
         return cli_internal.cmd_profile(args.model, json_out=json_flag)

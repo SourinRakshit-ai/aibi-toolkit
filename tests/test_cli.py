@@ -124,3 +124,12 @@ def test_malformed_model_shapes_exit_two_without_a_traceback(tmp_path, capsys):
 def test_lint_without_a_model_path_is_a_usage_error(capsys):
     assert main(["lint"]) == 2
     assert "lint needs a model path" in capsys.readouterr().err
+
+def test_synth_rejects_a_table_count_below_one(tmp_path, capsys):
+    out = tmp_path / "demo.json"
+    for count in ("0", "-2"):
+        assert main(["synth", str(out), "--tables", count]) == 2
+        assert "--tables must be at least 1" in capsys.readouterr().err
+        assert not out.exists()
+    assert main(["synth", str(out), "--tables", "1"]) == 0
+    assert out.exists()
