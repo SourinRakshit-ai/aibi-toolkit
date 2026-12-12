@@ -17,3 +17,16 @@ def test_diff(tmp_path):
     d = diff_inventories(a, b)
     assert d["added"] == [("S", "T2")]
     assert d["removed"] == [("S", "T1")]
+
+
+def test_import_measures_reads_files_with_and_without_a_bom(tmp_path):
+    from aibi_toolkit.csvio import import_measures
+
+    body = "table,name,expression\r\nSales,Total,SUM(x)\r\n"
+    plain = tmp_path / "plain.csv"
+    plain.write_text(body, encoding="utf-8", newline="")
+    with_bom = tmp_path / "bom.csv"
+    with_bom.write_text(body, encoding="utf-8-sig", newline="")
+    expected = [{"table": "Sales", "name": "Total", "expression": "SUM(x)"}]
+    assert import_measures(plain) == expected
+    assert import_measures(with_bom) == expected

@@ -28,7 +28,9 @@ REQUIRED_FIELDS = ("table", "name", "expression")
 def import_measures(path: str | Path) -> list[Measure]:
     """Read measures from CSV, raising on rows missing required fields."""
     out: list[Measure] = []
-    with Path(path).open("r", newline="", encoding="utf-8") as f:
+    # utf-8-sig drops the BOM that Excel's "CSV UTF-8" export prepends and
+    # reads plain UTF-8 unchanged.
+    with Path(path).open("r", newline="", encoding="utf-8-sig") as f:
         for i, row in enumerate(csv.DictReader(f), start=2):
             missing = [k for k in REQUIRED_FIELDS if not row.get(k)]
             if missing:
