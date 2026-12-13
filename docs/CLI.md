@@ -179,6 +179,29 @@ measure rows carry their enclosing table in the left column.
 - `2` — model path missing, or output path unwritable. One-line reason on
   stderr; never a traceback.
 
+## Diff
+
+```bash
+$ aibi export old.json old.csv
+$ aibi export new.json new.csv
+$ aibi diff old.csv new.csv
++ Sales.New
+- Sales.Old
+~ Sales.Total
+```
+
+Compares two measure inventories written by `aibi export`: `+` added, `-`
+removed, `~` changed (same table and name, different expression or format
+string). `--json` prints `{"added": [...], "removed": [...], "changed": [...]}`
+with `Table.Measure` labels.
+
+### Exit codes
+
+- `0` — the inventories are identical.
+- `1` — at least one measure was added, removed or changed.
+- `2` — a CSV is missing, unreadable or lacks `table`, `name` or `expression`;
+  one line on stderr naming the file.
+
 ## Report
 
 ```bash
@@ -269,6 +292,7 @@ case-insensitive; an unknown name exits 2 with the inventory on stderr.
 | `profile` | yes | stdout | 0 / 2 |
 | `diagram` | yes | stdout | 0 / 2 |
 | `export` | yes | CSV | 0 / 2 |
+| `diff` | two CSVs | stdout | 0 / 1 / 2 |
 | `report` | yes | markdown | 0 / 2 |
 | `synth` | no | JSON | 0 / 2 |
 | `explain` | no | stdout | 0 / 2 |

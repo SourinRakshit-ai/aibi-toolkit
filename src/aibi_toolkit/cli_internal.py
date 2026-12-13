@@ -124,6 +124,31 @@ def cmd_lint(
     return 1 if grouped else 0
 
 
+def cmd_diff(old_path: str, new_path: str, json_out: bool = False) -> int:
+    import json
+
+    from aibi_toolkit.csvio import diff_inventories, import_measures
+
+    for path in (old_path, new_path):
+        try:
+            import_measures(path)
+        except OSError as exc:
+            print(f"aibi: cannot read {path}: {exc.strerror or exc}", file=sys.stderr)
+            return 2
+        except (ValueError, UnicodeDecodeError) as exc:
+            print(f"aibi: {path}: {exc}", file=sys.stderr)
+            return 2
+    changes = diff_inventories(old_path, new_path)
+    labels = {key: [f"{table}.{name}" for table, name in pairs] for key, pairs in changes.items()}
+    if json_out:
+        print(json.dumps(labels, indent=2))
+    else:
+        for symbol, key in (("+", "added"), ("-", "removed"), ("~", "changed")):
+            for label in labels[key]:
+                print(f"{symbol} {label}")
+    return 1 if any(labels.values()) else 0
+
+
 def cmd_export(model_path: str, out_path: str) -> int:
     from aibi_toolkit.csvio import export_measures
     from aibi_toolkit.metadata import list_measures

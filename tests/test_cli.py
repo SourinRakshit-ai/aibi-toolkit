@@ -230,3 +230,51 @@ def test_summary_text_includes_the_relationship_count(model_path, capsys):
     assert capsys.readouterr().out.strip() == (
         "tables=3 measures=6 columns=3 relationships=2"
     )
+
+
+def _export_pair(tmp_path):
+    old = tmp_path / "old.json"
+    new = tmp_path / "new.json"
+    old.write_text(json.dumps({"tables": [{"name": "Sales", "measures": [
+        {"name": "Total", "expression": "SUM(x)", "formatString": "#,0"},
+        {"name": "Old", "expression": "1"},
+    ]}]}), encoding="utf-8")
+    new.write_text(json.dumps({"tables": [{"name": "Sales", "measures": [
+        {"name": "Total", "expression": "SUM(y)", "formatString": "#,0"},
+        {"name": "New", "expression": "2"},
+    ]}]}), encoding="utf-8")
+    for source in (old, new):
+        assert main(["export", str(source), str(source.with_suffix(".csv"))]) == 0
+    return str(old.with_suffix(".csv")), str(new.with_suffix(".csv"))
+
+
+def test_diff_prints_added_removed_and_changed(tmp_path, capsys):
+    old, new = _export_pair(tmp_path)
+    capsys.readouterr()
+    assert main(["diff", old, new]) == 1
+    assert capsys.readouterr().out.splitlines() == [
+        "+ Sales.New", "- Sales.Old", "~ Sales.Total",
+    ]
+    assert main(["diff", old, new, "--json"]) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "added": ["Sales.New"], "removed": ["Sales.Old"], "changed": ["Sales.Total"],
+    }
+
+
+def test_diff_of_identical_inventories_is_clean(tmp_path, capsys):
+    old, _ = _export_pair(tmp_path)
+    capsys.readouterr()
+    assert main(["diff", old, old]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_diff_reports_unreadable_files(tmp_path, capsys):
+    old, _ = _export_pair(tmp_path)
+    capsys.readouterr()
+    assert main(["diff", old, str(tmp_path / "missing.csv")]) == 2
+    assert "cannot read" in capsys.readouterr().err
+    broken = tmp_path / "broken.csv"
+    broken.write_text("table,name\nSales,X\n", encoding="utf-8")
+    assert main(["diff", str(broken), old]) == 2
+    err = capsys.readouterr().err
+    assert str(broken) in err and "missing required fields" in err

@@ -14,6 +14,7 @@ COMMANDS = (
     ("fix", "Propose/apply naming and format fixes"),
     ("profile", "Expression complexity profile"),
     ("export", "Export measures to CSV"),
+    ("diff", "Compare two exported measure CSVs"),
     ("report", "Write a markdown audit report"),
     ("synth", "Generate a sample model JSON"),
     ("explain", "Explain one lint rule (no argument lists them all)"),
@@ -32,6 +33,11 @@ def main(argv: list[str] | None = None) -> int:
         if cmd == "synth":
             s.add_argument("out")
             s.add_argument("--tables", type=int, default=3, help="number of tables in the sample model")
+            continue
+        if cmd == "diff":
+            s.add_argument("old", help="earlier measures CSV (from `aibi export`)")
+            s.add_argument("new", help="later measures CSV")
+            s.add_argument("--json", action="store_true", help="emit machine-readable JSON instead of text")
             continue
         if cmd == "explain":
             s.add_argument("rule", nargs="?", help="rule name (omit to list all)")
@@ -122,6 +128,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return cli_internal.cmd_export(args.model, args.out)
     if args.command == "diagram":
         return cli_internal.cmd_diagram(args.model)
+    if args.command == "diff":
+        return cli_internal.cmd_diff(args.old, args.new, json_out=json_flag)
     if args.command == "fix":
         return cli_internal.cmd_fix(args.model, args.dry_run)
     if args.command == "report":
