@@ -40,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
         if cmd == "audit":
             s.add_argument("--rule", action="append", metavar="NAME",
                            help="report only this audit category (repeatable; case-insensitive)")
+            s.add_argument("--fail-under", type=int, metavar="SCORE",
+                           help="exit 1 only when the score is below SCORE (0-100)")
         if cmd == "lint":
             s.add_argument("model", nargs="?", help="model path (omit with --list-rules)")
             s.add_argument("--list-rules", action="store_true", help="print the lint rule inventory and exit")
@@ -90,7 +92,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         return 0
     if args.command == "audit":
         return cli_internal.cmd_audit(
-            args.model, json_out=json_flag, rule_names=getattr(args, "rule", None)
+            args.model,
+            json_out=json_flag,
+            rule_names=getattr(args, "rule", None),
+            fail_under=getattr(args, "fail_under", None),
         )
     if args.command == "lint":
         if getattr(args, "list_rules", False):

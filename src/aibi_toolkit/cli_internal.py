@@ -28,8 +28,13 @@ def cmd_audit(
     model_path: str,
     json_out: bool = False,
     rule_names: list[str] | None = None,
+    fail_under: int | None = None,
 ) -> int:
     import json
+
+    if fail_under is not None and not 0 <= fail_under <= 100:
+        print("aibi: --fail-under must be between 0 and 100", file=sys.stderr)
+        return 2
 
     from aibi_toolkit.audit import audit_measures, score_from_findings
     from aibi_toolkit.metadata import list_measures
@@ -47,14 +52,18 @@ def cmd_audit(
             return 2
         findings = {known[name]: findings[known[name]] for name in dict.fromkeys(wanted)}
     score = score_from_findings(findings, len(list_measures(model)))
+    if fail_under is None:
+        failed = any(findings.values())
+    else:
+        failed = score < fail_under
     if json_out:
         print(json.dumps({"score": score, "findings": findings}, indent=2))
-        return 1 if any(findings.values()) else 0
+        return 1 if failed else 0
     for category, names in findings.items():
         for n in names:
             print(f"[{category}] {n}")
     print(f"score={score}")
-    return 1 if any(findings.values()) else 0
+    return 1 if failed else 0
 
 
 def cmd_lint(

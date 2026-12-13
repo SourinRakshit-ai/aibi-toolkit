@@ -82,11 +82,22 @@ $ aibi audit model.json --rule missing_format
 score=75
 ```
 
+`--fail-under SCORE` turns the audit into a score gate for CI: exit 1 only
+when the score is below `SCORE` (0-100), and exit 0 otherwise even when
+findings exist. Findings and the score are still printed, and a score equal to
+`SCORE` passes. A value outside 0-100 exits 2:
+
+For a model scoring 42, `--fail-under 40` exits 0 and `--fail-under 70`
+exits 1, printing the same findings and `score=42` either way.
+
 ### Exit codes
 
-- `1` — at least one finding.
+- `1` — at least one finding (or, with `--fail-under`, a score below the
+  threshold).
 - `0` — model loaded and clean; the report prints `score=100` and no
-  `[category]` lines.
+  `[category]` lines. With `--fail-under`, any score at or above the
+  threshold.
+- `2` — unreadable model, unknown `--rule`, or `--fail-under` outside 0-100.
 
 ## Lint
 

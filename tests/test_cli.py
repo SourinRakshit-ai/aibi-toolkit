@@ -155,3 +155,23 @@ def test_fix_reports_skipped_renames(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "fixed: measure 'Total 2' -> 'Total'" in out
     assert "skipped: measure 'Total 3' kept" in out
+
+
+def test_audit_fail_under_gates_on_the_score(model_path, capsys):
+    assert dispatch_argv("audit", model_path) == 1
+    out = capsys.readouterr().out
+    assert "score=42" in out
+    assert dispatch_argv("audit", model_path, "--fail-under", "40") == 0
+    assert "score=42" in capsys.readouterr().out
+    assert dispatch_argv("audit", model_path, "--fail-under", "42") == 0
+    capsys.readouterr()
+    assert dispatch_argv("audit", model_path, "--fail-under", "43") == 1
+    assert "score=42" in capsys.readouterr().out
+    assert dispatch_argv("audit", model_path, "--fail-under", "70", "--json") == 1
+    assert json.loads(capsys.readouterr().out)["score"] == 42
+
+
+def test_audit_fail_under_rejects_out_of_range_values(model_path, capsys):
+    for value in ("-1", "101"):
+        assert dispatch_argv("audit", model_path, "--fail-under", value) == 2
+        assert "--fail-under must be between 0 and 100" in capsys.readouterr().err
