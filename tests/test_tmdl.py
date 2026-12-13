@@ -112,7 +112,7 @@ def test_summary_and_tables_json_output(capsys, tmp_path):
     import json as _json
 
     out = _json.loads(capsys.readouterr().out.strip())
-    assert out == {"tables": 2, "measures": 1, "columns": 3}
+    assert out == {"tables": 2, "measures": 1, "columns": 3, "relationships": 0}
 
     assert main(["tables", str(model), "--json"]) == 0
     assert _json.loads(capsys.readouterr().out.strip()) == ["Customer", "Sales"]

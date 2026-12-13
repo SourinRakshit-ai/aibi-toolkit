@@ -48,7 +48,7 @@ def test_summary_json_fence_is_valid_json() -> None:
     match = re.search(r"\$ aibi summary model\.json --json\n(\{.*?\})\n```", text)
     assert match, "docs/CLI.md's summary --json fence drifted"
     payload = json.loads(match.group(1))
-    assert set(payload) == {"tables", "measures", "columns"}
+    assert set(payload) == {"tables", "measures", "columns", "relationships"}
     assert all(isinstance(v, int) for v in payload.values())
 
 

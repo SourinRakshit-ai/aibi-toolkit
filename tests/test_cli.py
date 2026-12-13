@@ -223,3 +223,10 @@ def test_lint_exclude_rule_rejects_unknown_names(tmp_path, capsys):
     assert main(["lint", path, "--exclude-rule", "nope"]) == 2
     err = capsys.readouterr().err
     assert "unknown rule nope" in err and "raw_division" in err
+
+
+def test_summary_text_includes_the_relationship_count(model_path, capsys):
+    assert dispatch_argv("summary", model_path) == 0
+    assert capsys.readouterr().out.strip() == (
+        "tables=3 measures=6 columns=3 relationships=2"
+    )

@@ -14,7 +14,9 @@ def test_list_measures():
 
 def test_summary():
     s = model_summary(MODEL)
-    assert s == {"tables": 2, "measures": 1, "columns": 3}
+    assert s == {"tables": 2, "measures": 1, "columns": 3, "relationships": 0}
+    with_rel = {**MODEL, "relationships": [{"fromTable": "Sales", "toTable": "Dim"}]}
+    assert model_summary(with_rel)["relationships"] == 1
 
 
 def test_find_unused_measures():

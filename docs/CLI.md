@@ -15,16 +15,17 @@ generates a sample model instead of reading one.
 
 ```bash
 $ aibi summary model.json
-tables=4 measures=8 columns=4
+tables=4 measures=8 columns=4 relationships=3
 
 $ aibi summary model.json --json
-{"tables": 4, "measures": 8, "columns": 4}
+{"tables": 4, "measures": 8, "columns": 4, "relationships": 3}
 ```
 
-Prints one line: `tables=N measures=N columns=N`. `tables` counts table
-objects; `measures` counts measure objects; `columns` counts columns in
-table objects. `--json` prints the same data as
-`{"tables": 4, "measures": 8, "columns": 4}`.
+Prints one line: `tables=N measures=N columns=N relationships=N`. `tables`
+counts table objects; `measures` counts measure objects; `columns` counts
+columns in table objects; `relationships` counts relationship objects (zero
+when the dump has none). `--json` prints the same data as
+`{"tables": 4, "measures": 8, "columns": 4, "relationships": 3}`.
 
 ### Exit codes
 

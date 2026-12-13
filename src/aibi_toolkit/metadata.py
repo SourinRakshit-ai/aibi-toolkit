@@ -87,6 +87,7 @@ def model_summary(model: Model) -> dict[str, int]:
         "tables": len(tables),
         "measures": sum(len(t.get("measures", [])) for t in tables),
         "columns": sum(len(t.get("columns", [])) for t in tables),
+        "relationships": len(model.get("relationships", [])),
     }
 
 

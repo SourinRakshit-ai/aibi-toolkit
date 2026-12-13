@@ -79,7 +79,10 @@ def _dispatch(args: argparse.Namespace) -> int:
             import json
             print(json.dumps(s))
         else:
-            print(f"tables={s['tables']} measures={s['measures']} columns={s['columns']}")
+            print(
+                f"tables={s['tables']} measures={s['measures']} "
+                f"columns={s['columns']} relationships={s['relationships']}"
+            )
         return 0
     if args.command == "tables":
         from aibi_toolkit.metadata import list_tables
