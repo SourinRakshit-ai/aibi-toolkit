@@ -11,6 +11,27 @@ Output-oriented commands (`export`, `report`, `lint`, `fix`, `profile`,
 `summary`, `tables`, `audit`, `diagram`) are described here. `synth`
 generates a sample model instead of reading one.
 
+## `aibi --completions bash|zsh|fish`
+
+Prints a completion script on stdout and exits 0 — subcommands, every flag, and
+rule names after `lint --rule` / `--exclude-rule` and for `explain`, and
+category names after `audit --rule` / `report --rule`. The scripts are generated
+from the parser itself, so a new flag or command is completable the moment it
+exists. Anything that is not a name (model and CSV paths) keeps normal filename
+completion. An unknown shell (or none) exits 2 with usage and the three names:
+
+```
+$ aibi --completions tcsh
+usage: aibi [-h] [--version] [--completions [SHELL]]
+            {summary,tables,audit,lint,diagram,fix,profile,export,diff,report,synth,explain} ...
+aibi: error: --completions unsupported shell 'tcsh' — one of: bash, zsh, fish
+```
+
+- **bash** — `aibi --completions bash > ~/.local/share/bash-completion/completions/aibi`
+- **zsh** — `aibi --completions zsh > ~/.zfunc/_aibi`, with `fpath=(~/.zfunc $fpath)`
+  before `compinit`
+- **fish** — `aibi --completions fish > ~/.config/fish/completions/aibi.fish`
+
 ## Summary
 
 ```bash
