@@ -48,6 +48,7 @@ measures.
   and the heaviest measures named.
 - **`aibi synth`** — generate a sample model for trying the tool.
 - **`aibi export`** — measures to CSV for external row-checks.
+- **`aibi diff`** — compare two exports to review what changed between model versions.
 
 Full module map:
 
@@ -157,6 +158,7 @@ with a one-line reason on stderr — never a traceback.
 | `aibi profile model.json` | expression complexity: count, avg, max, heavy |
 | `aibi diagram model.json` | mermaid ER diagram |
 | `aibi export model.json out.csv` | measures to CSV |
+| `aibi diff old.csv new.csv` | added, removed and changed measures between two exports (exit 1 on differences) |
 | `aibi report model.json out.md` | markdown audit report |
 | `aibi synth model.json` | generate a sample model |
 
