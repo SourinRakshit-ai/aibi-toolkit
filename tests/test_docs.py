@@ -66,3 +66,13 @@ def test_audit_clean_output_is_documented() -> None:
     text = DOCS.read_text(encoding="utf-8")
     assert "currently it does — check empty output" not in text
     assert "the report prints `score=100` and no" in text
+
+
+def test_completions_error_fence_matches_the_real_message(capsys) -> None:
+    from aibi_toolkit.cli import main
+
+    text = DOCS.read_text(encoding="utf-8")
+    match = re.search(r"\$ aibi --completions tcsh\n(.*?)\n```", text, re.DOTALL)
+    assert match, "docs/CLI.md's completions fence drifted"
+    assert main(["--completions", "tcsh"]) == 2
+    assert capsys.readouterr().err.strip() == match.group(1).strip()

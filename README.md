@@ -158,6 +158,7 @@ with a one-line reason on stderr — never a traceback.
 | `aibi profile model.json` | expression complexity: count, avg, max, heavy |
 | `aibi diagram model.json` | mermaid ER diagram |
 | `aibi export model.json out.csv` | measures to CSV |
+| `aibi --completions bash\|zsh\|fish` | tab-completion script generated from the parser |
 | `aibi diff old.csv new.csv` | added, removed and changed measures between two exports (exit 1 on differences) |
 | `aibi report model.json out.md` | markdown audit report |
 | `aibi synth model.json` | generate a sample model |
