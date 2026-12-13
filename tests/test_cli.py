@@ -185,3 +185,41 @@ def test_report_title_sets_the_heading(model_path, tmp_path, capsys):
     default = tmp_path / "default.md"
     assert dispatch_argv("report", model_path, str(default)) == 0
     assert default.read_text(encoding="utf-8").splitlines()[0] == "# Model Audit Report"
+
+
+_DIVIDING_MODEL = {"tables": [{"name": "T", "measures": [
+    {"name": "Ratio", "expression": "[a] / [b] + IFERROR([x], 0)"},
+]}]}
+
+
+def _dividing_path(tmp_path):
+    path = tmp_path / "dividing.json"
+    path.write_text(json.dumps(_DIVIDING_MODEL), encoding="utf-8")
+    return str(path)
+
+
+def test_lint_exclude_rule_skips_named_rules(tmp_path, capsys):
+    path = _dividing_path(tmp_path)
+    assert main(["lint", path, "--exclude-rule", "RAW_DIVISION"]) == 1
+    out = capsys.readouterr().out
+    assert "IFERROR" in out and "DIVIDE" not in out
+    assert main(["lint", path, "--exclude-rule", "raw_division", "--exclude-rule", "iferror"]) == 0
+    capsys.readouterr()
+
+
+def test_lint_exclude_rule_wins_over_rule_and_narrows_sarif(tmp_path, capsys):
+    path = _dividing_path(tmp_path)
+    assert main(["lint", path, "--rule", "raw_division", "--exclude-rule", "raw_division"]) == 0
+    capsys.readouterr()
+    assert main(["lint", path, "--exclude-rule", "raw_division", "--sarif"]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    ids = [r["id"] for r in doc["runs"][0]["tool"]["driver"]["rules"]]
+    assert "raw_division" not in ids and "iferror" in ids
+    assert [r["ruleId"] for r in doc["runs"][0]["results"]] == ["iferror"]
+
+
+def test_lint_exclude_rule_rejects_unknown_names(tmp_path, capsys):
+    path = _dividing_path(tmp_path)
+    assert main(["lint", path, "--exclude-rule", "nope"]) == 2
+    err = capsys.readouterr().err
+    assert "unknown rule nope" in err and "raw_division" in err

@@ -118,6 +118,11 @@ the named rules (case-insensitive); an unknown name exits 2 with the
 inventory on stderr. It composes with text, JSON and SARIF output — a
 SARIF driver's rule inventory narrows to the selected rules.
 
+`--exclude-rule NAME` is the inverse: repeatable, case-insensitive, and it
+wins over `--rule` when both name the same rule. Unknown names exit 2 with the
+same inventory message. Use it to skip one noisy rule without naming the rest;
+SARIF output narrows to the effective set.
+
 ### Exit codes
 
 - `1` — at least one finding.

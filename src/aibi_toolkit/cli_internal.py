@@ -71,27 +71,30 @@ def cmd_lint(
     json_out: bool = False,
     sarif: bool = False,
     rule_names: list[str] | None = None,
+    exclude_names: list[str] | None = None,
 ) -> int:
     import json
 
     from aibi_toolkit.lint import RULES, lint_model_findings
     from aibi_toolkit.sarif import build_sarif
 
-    rules = RULES
-    if rule_names:
-        wanted = {name.strip().lower() for name in rule_names}
-        rules = tuple(r for r in RULES if r.name.lower() in wanted)
-        unknown = wanted - {r.name.lower() for r in RULES}
-        if unknown:
-            inventory = ", ".join(r.name for r in RULES)
-            print(
-                f"aibi: unknown rule {', '.join(sorted(unknown))} — one of: {inventory}",
-                file=sys.stderr,
-            )
-            return 2
+    wanted = {name.strip().lower() for name in rule_names or []}
+    excluded = {name.strip().lower() for name in exclude_names or []}
+    unknown = (wanted | excluded) - {r.name.lower() for r in RULES}
+    if unknown:
+        inventory = ", ".join(r.name for r in RULES)
+        print(
+            f"aibi: unknown rule {', '.join(sorted(unknown))} — one of: {inventory}",
+            file=sys.stderr,
+        )
+        return 2
+    rules = tuple(
+        r for r in RULES
+        if (not wanted or r.name.lower() in wanted) and r.name.lower() not in excluded
+    )
 
     model = _model(model_path)
-    allowed = {r.name for r in rules} if rule_names else None
+    allowed = {r.name for r in rules} if (wanted or excluded) else None
     findings = [
         (table, measure, rule, message)
         for table, measure, rule, message in lint_model_findings(model)

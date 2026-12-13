@@ -47,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--list-rules", action="store_true", help="print the lint rule inventory and exit")
             s.add_argument("--rule", action="append", metavar="NAME",
                            help="run only this rule (repeatable; case-insensitive)")
+            s.add_argument("--exclude-rule", action="append", metavar="NAME",
+                           help="skip this rule (repeatable; case-insensitive; wins over --rule)")
             s.add_argument("--sarif", action="store_true", help="emit SARIF 2.1.0 for code scanning (exit 0)")
             s.add_argument("--json", action="store_true", help="emit machine-readable JSON instead of text")
             continue
@@ -109,6 +111,7 @@ def _dispatch(args: argparse.Namespace) -> int:
             json_out=json_flag,
             sarif=getattr(args, "sarif", False),
             rule_names=getattr(args, "rule", None),
+            exclude_names=getattr(args, "exclude_rule", None),
         )
     if args.command == "explain":
         return cli_internal.cmd_explain(args.rule, json_out=json_flag)
