@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         if cmd == "report":
             s.add_argument("--rule", action="append", metavar="NAME",
                            help="include only this audit category (repeatable; case-insensitive)")
+            s.add_argument("--title", metavar="TEXT", help="heading for the report (default: Model Audit Report)")
         if cmd in ("audit", "lint", "profile", "summary", "tables"):
             s.add_argument("--json", action="store_true", help="emit machine-readable JSON instead of text")
     args = parser.parse_args(argv)
@@ -119,7 +120,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         return cli_internal.cmd_fix(args.model, args.dry_run)
     if args.command == "report":
         return cli_internal.cmd_report(
-            args.model, args.out, rule_names=getattr(args, "rule", None)
+            args.model,
+            args.out,
+            rule_names=getattr(args, "rule", None),
+            title=getattr(args, "title", None),
         )
     if args.command == "synth":
         if args.tables < 1:

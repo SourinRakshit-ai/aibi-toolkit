@@ -175,3 +175,13 @@ def test_audit_fail_under_rejects_out_of_range_values(model_path, capsys):
     for value in ("-1", "101"):
         assert dispatch_argv("audit", model_path, "--fail-under", value) == 2
         assert "--fail-under must be between 0 and 100" in capsys.readouterr().err
+
+
+def test_report_title_sets_the_heading(model_path, tmp_path, capsys):
+    out = tmp_path / "titled.md"
+    assert dispatch_argv("report", model_path, str(out), "--title", "Sales model audit") == 0
+    capsys.readouterr()
+    assert out.read_text(encoding="utf-8").splitlines()[0] == "# Sales model audit"
+    default = tmp_path / "default.md"
+    assert dispatch_argv("report", model_path, str(default)) == 0
+    assert default.read_text(encoding="utf-8").splitlines()[0] == "# Model Audit Report"
