@@ -16,6 +16,9 @@ def _model(path: str) -> Model:
     except FileNotFoundError:
         print(f"aibi: cannot read {path}: no such file or directory", file=sys.stderr)
         raise SystemExit(2)
+    except OSError as exc:
+        print(f"aibi: cannot read {path}: {exc.strerror or exc}", file=sys.stderr)
+        raise SystemExit(2)
     except json.JSONDecodeError as exc:
         print(f"aibi: {path}: not valid JSON ({exc})", file=sys.stderr)
         raise SystemExit(2)

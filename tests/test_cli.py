@@ -278,3 +278,31 @@ def test_diff_reports_unreadable_files(tmp_path, capsys):
     assert main(["diff", str(broken), old]) == 2
     err = capsys.readouterr().err
     assert str(broken) in err and "missing required fields" in err
+
+
+def test_unreadable_model_exits_2_with_one_line(tmp_path, capsys):
+    import os
+
+    locked = tmp_path / "locked.json"
+    locked.write_text("{}", encoding="utf-8")
+    locked.chmod(0)
+    folder = tmp_path / "proj"
+    (folder / "tables").mkdir(parents=True)
+    (folder / "tables" / "bad.tmdl").mkdir()
+    sealed = tmp_path / "sealed"
+    sealed.mkdir()
+    sealed.chmod(0)
+    try:
+        if os.access(locked, os.R_OK):
+            pytest.skip("permissions are not enforced for this user")
+        for path in (locked, folder, sealed):
+            with pytest.raises(SystemExit) as exc:
+                main(["summary", str(path)])
+            assert exc.value.code == 2
+            err = capsys.readouterr().err
+            assert err.startswith("aibi: ")
+            assert "Traceback" not in err
+            assert len(err.strip().splitlines()) == 1
+    finally:
+        locked.chmod(0o600)
+        sealed.chmod(0o700)
