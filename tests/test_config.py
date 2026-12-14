@@ -54,3 +54,34 @@ def test_fallback_toml_keeps_hashes_inside_quoted_values():
         '[aibi]\nname = "a # b"  # trailing note\npath = \'x#y\'\nsize = 64 # comment\n'
     )
     assert data["aibi"] == {"name": "a # b", "path": "x#y", "size": 64}
+
+
+def test_load_config_reads_a_utf8_bom(tmp_path):
+    p = tmp_path / "aibi.toml"
+    p.write_bytes(b"\xef\xbb\xbf[aibi]\nmax_name_length = 32\n")
+    assert load_config(p)["max_name_length"] == 32
+
+
+def test_load_config_reports_malformed_toml_as_config_error(tmp_path):
+    import pytest
+
+    from aibi_toolkit.config import ConfigError
+
+    p = tmp_path / "aibi.toml"
+    p.write_text("[aibi\nmax_name_length = ", encoding="utf-8")
+    with pytest.raises(ConfigError) as exc:
+        load_config(p)
+    assert str(p) in str(exc.value)
+
+
+def test_fallback_parser_reports_malformed_toml_as_config_error(tmp_path, monkeypatch):
+    import pytest
+
+    from aibi_toolkit import config
+
+    monkeypatch.setattr(config, "tomllib", None)
+    p = tmp_path / "aibi.toml"
+    p.write_text("[aibi\nmax_name_length = ", encoding="utf-8")
+    with pytest.raises(config.ConfigError) as exc:
+        config.load_config(p)
+    assert str(p) in str(exc.value)
