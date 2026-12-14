@@ -327,3 +327,18 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_rules_ignore_strings_comments_and_bracketed_names():
+    for expr in (
+        'IF([x] > 0, "IFERROR", "ok")',
+        "/* IFERROR */ [x]",
+        "[IFERROR Count] + 1",
+        "[x] // y = BLANK()",
+        "[x] -- IF(TRUE(), 1, 2)",
+        '"UPPER(UPPER(a))" & [x]',
+    ):
+        assert lint_dax(expr) == [], expr
+    assert any("IFERROR" in f for f in lint_dax('IFERROR([x], "IFERROR")'))
+    assert any("DISTINCTCOUNT" in f for f in lint_dax("COUNTROWS(VALUES('Sales'[Region]))"))
+    assert any("ISBLANK" in f for f in lint_dax("[x] = BLANK() // c"))
