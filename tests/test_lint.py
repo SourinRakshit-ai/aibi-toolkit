@@ -327,3 +327,10 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_raw_division_is_not_hidden_by_a_divide_call_elsewhere():
+    assert any("DIVIDE" in f for f in lint_dax("DIVIDE([a], [b]) + [x] / [y]"))
+    assert any("DIVIDE" in f for f in lint_dax("DIVIDE([a], ([b] - [c])) + [x] / [y]"))
+    assert lint_dax("DIVIDE([a], ([b] - [c])) + 1") == []
+    assert lint_dax("DIVIDE([a], [b]) + DIVIDE([c], [d])") == []
