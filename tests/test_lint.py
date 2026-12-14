@@ -327,3 +327,14 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_var_assignment_is_not_a_comparison():
+    for expr in (
+        "VAR x = BLANK() RETURN x",
+        "VAR f = TRUE() RETURN f",
+        "VAR g = FALSE() RETURN g",
+    ):
+        assert lint_dax(expr) == [], expr
+    assert any("ISBLANK" in f for f in lint_dax("VAR v = 1 RETURN IF([x] = BLANK(), 0, 1)"))
+    assert any("[flag]" in f for f in lint_dax("VAR f = 1 RETURN [flag] = TRUE()"))
