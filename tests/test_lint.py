@@ -375,3 +375,11 @@ def test_raw_division_is_not_hidden_by_a_divide_call_elsewhere():
     assert any("DIVIDE" in f for f in lint_dax("DIVIDE([a], ([b] - [c])) + [x] / [y]"))
     assert lint_dax("DIVIDE([a], ([b] - [c])) + 1") == []
     assert lint_dax("DIVIDE([a], [b]) + DIVIDE([c], [d])") == []
+
+
+def test_sarif_uri_is_percent_encoded():
+    from aibi_toolkit.sarif import build_sarif
+
+    doc = build_sarif([("My Table", "M #1", "raw_division", "msg")], "my models/a#b.json")
+    uri = doc["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    assert uri == "my%20models/a%23b.json#/tables/My%20Table/measures/M%20%231"

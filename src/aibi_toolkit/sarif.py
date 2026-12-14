@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import quote
 
 from . import __version__
 from .lint import RULES
@@ -55,7 +56,7 @@ def build_sarif(
                 "locations": [
                     {
                         "physicalLocation": {
-                            "artifactLocation": {"uri": f"{model_path}{pointer}"}
+                            "artifactLocation": {"uri": f"{quote(model_path, safe='/:')}#{quote(pointer[1:], safe='/~')}"}
                         }
                     }
                 ],
