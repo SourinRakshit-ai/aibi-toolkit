@@ -49,7 +49,10 @@ def autofix_model(model: Model) -> dict[str, Any]:
         for m in measures:
             if "name" in m:
                 fixed = fix_measure_name(str(m["name"]))
-                if fixed != m["name"]:
+                if not fixed:
+                    if m["name"]:
+                        skipped.append(f"measure '{m['name']}' kept: the fixed name would be empty")
+                elif fixed != m["name"]:
                     taken = {
                         str(other["name"]).lower()
                         for other in measures
