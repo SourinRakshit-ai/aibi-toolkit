@@ -7,9 +7,22 @@ from .metadata import Model, name_of
 def mermaid_er(model: Model) -> str:
     """Render relationships as a mermaid erDiagram block."""
     lines = ["erDiagram"]
+    ids: dict[str, str] = {}
+
+    def ident(name: str) -> str:
+        """Safe identifier, kept unique when two names sanitize alike."""
+        if name not in ids:
+            base = candidate = _safe(name)
+            suffix = 2
+            while candidate in ids.values():
+                candidate = f"{base}_{suffix}"
+                suffix += 1
+            ids[name] = candidate
+        return ids[name]
+
     for r in model.get("relationships", []):
-        f = _safe(r.get("fromTable", "?"))
-        t = _safe(r.get("toTable", "?"))
+        f = ident(r.get("fromTable", "?"))
+        t = ident(r.get("toTable", "?"))
         lines.append(f"    {f} ||--o{{ {t} : has")
     return "\n".join(lines)
 
