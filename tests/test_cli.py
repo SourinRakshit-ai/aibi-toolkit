@@ -278,3 +278,12 @@ def test_diff_reports_unreadable_files(tmp_path, capsys):
     assert main(["diff", str(broken), old]) == 2
     err = capsys.readouterr().err
     assert str(broken) in err and "missing required fields" in err
+
+
+def test_diff_reports_malformed_csv_with_exit_2(tmp_path, capsys):
+    huge = tmp_path / "huge.csv"
+    huge.write_text("table,name,expression\nT,M," + "x" * 200_000 + "\n", encoding="utf-8")
+    assert main(["diff", str(huge), str(huge)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith(f"aibi: {huge}")
+    assert "Traceback" not in err
