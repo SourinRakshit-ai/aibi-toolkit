@@ -327,3 +327,11 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_raw_division_ignores_decimal_and_leading_constant_denominators():
+    for expr in ("[x] / 1.5", "[x] / 100 * [Rate]", "[x] / .5", "[x] / 1e3 + [y]"):
+        assert lint_dax(expr) == [], expr
+    assert any("DIVIDE" in f for f in lint_dax("[x] / 100 * [a] / [b]"))
+    assert any("DIVIDE" in f for f in lint_dax("[x] / 2x"))
+    assert any("DIVIDE" in f for f in lint_dax("[x] / [y] * 100"))
