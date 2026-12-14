@@ -75,3 +75,29 @@ def test_safe_ratio_falls_back_for_an_empty_alternate():
     assert "DIVIDE([Revenue], [Cost], BLANK())" in build_safe_ratio(
         "Revenue", "Cost", "Margin", alt="BLANK()"
     )
+
+
+def test_builders_escape_quotes_in_tables_and_brackets_in_columns():
+    from aibi_toolkit.dax import (
+        build_cumulative_measure,
+        build_distinctcount_measure,
+        build_sum_measure,
+        build_ytd_measure,
+        column_ref,
+    )
+    from aibi_toolkit.filters import (
+        build_contains_filter,
+        build_remove_all,
+        build_topn_measure,
+    )
+
+    assert "VAR _rows = 'O''Brien'" in build_sum_measure("O'Brien", "Amt", "T")
+    assert "_rows[A]]B]" in build_sum_measure("T", "A]B", "T")
+    assert "DISTINCTCOUNT('O''Brien'[A]]B])" in build_distinctcount_measure("O'Brien", "A]B", "D")
+    assert column_ref("O'Brien.Key]") == "'O''Brien'[Key]]]"
+    assert column_ref("A]B") == "[A]]B]"
+    assert "TOTALYTD([M]]x], [A]]B])" in build_ytd_measure("M]x", "A]B", "Y")
+    assert "ALLSELECTED('O''Brien'[A]]B])" in build_topn_measure("M", "O'Brien", "A]B")
+    assert "REMOVEFILTERS('O''Brien')" in build_remove_all("O'Brien")
+    assert "FILTER('O''Brien', 'O''Brien'[A]]B] IN" in build_contains_filter("O'Brien", "A]B", ["x"])
+    assert build_cumulative_measure("T", "'Calendar'[Date]", "C").count("'Calendar'[Date]") == 3
