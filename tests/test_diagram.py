@@ -38,3 +38,16 @@ def test_mermaid_er_tolerates_null_relationship_endpoints():
     ]})
     assert text.splitlines()[0] == "erDiagram"
     assert len(text.splitlines()) == 3
+
+
+def test_mermaid_er_keeps_colliding_table_names_distinct():
+    text = mermaid_er({"relationships": [
+        {"fromTable": "Sales Data", "toTable": "Date"},
+        {"fromTable": "Sales-Data", "toTable": "Date"},
+        {"fromTable": "Sales Data", "toTable": "Sales-Data"},
+    ]})
+    assert text.splitlines()[1:] == [
+        "    Sales_Data ||--o{ Date : has",
+        "    Sales_Data_2 ||--o{ Date : has",
+        "    Sales_Data ||--o{ Sales_Data_2 : has",
+    ]
