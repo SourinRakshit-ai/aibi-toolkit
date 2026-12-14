@@ -76,6 +76,24 @@ def _tmdl_name(raw: str) -> str:
     return raw
 
 
+def _split_column_ref(ref: str) -> tuple[str, str]:
+    """Split `Table.Column` into raw parts, honouring a quoted table name."""
+    ref = ref.strip()
+    if ref.startswith("'"):
+        index = 1
+        while index < len(ref):
+            if ref[index] == "'":
+                if ref[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                break
+            index += 1
+        table, rest = ref[: index + 1], ref[index + 1 :]
+        return (table, rest[1:]) if rest.startswith(".") else (table, "")
+    table, dot, column = ref.partition(".")
+    return (table, column) if dot else (table, ref)
+
+
 def _parse_table_tmdl(text: str) -> Model:
     tables: list[dict[str, Any]] = []
     table: dict[str, Any] | None = None
@@ -208,14 +226,14 @@ def _parse_relationship_tmdl(text: str) -> list[dict[str, Any]]:
     for r in rels:
         from_col = r.get("fromColumn", "")
         to_col = r.get("toColumn", "")
-        from_table, _, _ = from_col.partition(".")
-        to_table, _, _ = to_col.partition(".")
+        from_table, from_column = _split_column_ref(from_col)
+        to_table, to_column = _split_column_ref(to_col)
         out.append(
             {
                 "fromTable": _tmdl_name(from_table or "?"),
                 "toTable": _tmdl_name(to_table or "?"),
-                "fromColumn": _tmdl_name(from_col.partition(".")[2].strip() if "." in from_col else from_col),
-                "toColumn": _tmdl_name(to_col.partition(".")[2].strip() if "." in to_col else to_col),
+                "fromColumn": _tmdl_name(from_column),
+                "toColumn": _tmdl_name(to_column),
                 "isActive": r.get("isActive", True),
                 "crossFilterDirection": r.get("crossFilterDirection", "one"),
                 "cardinality": r.get("cardinality"),

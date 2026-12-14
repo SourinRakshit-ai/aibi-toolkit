@@ -125,3 +125,23 @@ def test_measure_name_with_equals_sign_is_parsed_correctly():
     assert _parse_measure_name("measure 'A''B' = SUM([x])") == ("A'B", "SUM([x])")
     assert _parse_measure_name("measure Calc = [x]") == ("Calc", "[x]")
     assert _parse_measure_name("measure 'Broken = [x]") is None
+
+
+def test_relationship_columns_with_dotted_or_quoted_table_names(tmp_path):
+    definition = tmp_path / "definition"
+    (definition / "tables").mkdir(parents=True)
+    (definition / "tables" / "Sales.tmdl").write_text("table Sales\n", encoding="utf-8")
+    (definition / "relationships.tmdl").write_text(
+        "relationship r1\n"
+        "\tfromColumn: Sales.'Date.Key'\n"
+        "\ttoColumn: 'Dim.Date'.Key\n"
+        "relationship r2\n"
+        "\tfromColumn: 'O''Brien'.'Order Id'\n"
+        "\ttoColumn: Orders.Id\n",
+        encoding="utf-8",
+    )
+    first, second = load_pbip(tmp_path)["relationships"]
+    assert (first["fromTable"], first["fromColumn"]) == ("Sales", "Date.Key")
+    assert (first["toTable"], first["toColumn"]) == ("Dim.Date", "Key")
+    assert (second["fromTable"], second["fromColumn"]) == ("O'Brien", "Order Id")
+    assert (second["toTable"], second["toColumn"]) == ("Orders", "Id")
