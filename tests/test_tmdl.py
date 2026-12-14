@@ -125,3 +125,98 @@ def test_measure_name_with_equals_sign_is_parsed_correctly():
     assert _parse_measure_name("measure 'A''B' = SUM([x])") == ("A'B", "SUM([x])")
     assert _parse_measure_name("measure Calc = [x]") == ("Calc", "[x]")
     assert _parse_measure_name("measure 'Broken = [x]") is None
+
+
+def test_unfenced_multiline_measure_keeps_its_expression(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tmeasure Total =\n"
+        "\t\t\tVAR a = SUM(Sales[Amount])\n"
+        "\t\t\t// keep me\n"
+        "\t\t\tRETURN a\n"
+        "\t\tformatString: 0\n"
+        "\tmeasure Other = 1\n"
+        "\tmeasure Empty =\n"
+        "\t\tformatString: 0\n",
+        encoding="utf-8",
+    )
+    by_name = {m["name"]: m for m in load_pbip(tmp_path)["tables"][0]["measures"]}
+    assert by_name["Total"]["expression"] == "VAR a = SUM(Sales[Amount])\n// keep me\nRETURN a"
+    assert by_name["Total"]["formatString"] == "0"
+    assert by_name["Other"]["expression"] == "1"
+    assert by_name["Empty"]["expression"] == ""
+
+
+def test_fence_on_the_line_after_measure_equals_is_a_fenced_block(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tmeasure Total =\n"
+        "\t\t```\n"
+        "\t\tVAR a = SUM(Sales[Amount])\n"
+        "\t\tRETURN a\n"
+        "\t\t```\n"
+        "\t\tformatString: 0\n"
+        "\tmeasure Other = 1\n",
+        encoding="utf-8",
+    )
+    by_name = {m["name"]: m for m in load_pbip(tmp_path)["tables"][0]["measures"]}
+    assert by_name["Total"]["expression"] == "VAR a = SUM(Sales[Amount])\nRETURN a"
+    assert by_name["Total"]["formatString"] == "0"
+    assert by_name["Other"]["expression"] == "1"
+
+
+def test_unfenced_continuation_less_indented_than_first_line_is_kept(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tmeasure Total =\n"
+        "\t\t\tCALCULATE(\n"
+        "\t\t\t\tSUM(Sales[Amount])\n"
+        "\t\t)\n"
+        "\t\tformatString: 0\n"
+        "\t\tannotation Note = x\n",
+        encoding="utf-8",
+    )
+    m = load_pbip(tmp_path)["tables"][0]["measures"][0]
+    assert m["expression"].splitlines()[-1].strip() == ")"
+    assert m["expression"].startswith("CALCULATE(") or "CALCULATE(" in m["expression"]
+    assert m["formatString"] == "0"
+
+
+def test_bare_flag_after_unfenced_expression_is_not_swallowed(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "S.tmdl").write_text(
+        "table S\n"
+        "\tmeasure A =\n"
+        "\t\t\tSUM(S[x])\n"
+        "\t\tisHidden\n"
+        "\t\tformatString: 0\n",
+        encoding="utf-8",
+    )
+    m = load_pbip(tmp_path)["tables"][0]["measures"][0]
+    assert m["expression"] == "SUM(S[x])"
+    assert m["isHidden"] is True
+    assert m["formatString"] == "0"
+
+
+def test_closing_paren_at_property_indent_stays_in_expression(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "S.tmdl").write_text(
+        "table S\n"
+        "\tmeasure A =\n"
+        "\t\t\tCALCULATE(\n"
+        "\t\t\t\tSUM(S[x])\n"
+        "\t\t)\n"
+        "\t\tisHidden\n",
+        encoding="utf-8",
+    )
+    m = load_pbip(tmp_path)["tables"][0]["measures"][0]
+    assert [ln.strip() for ln in m["expression"].splitlines()] == ["CALCULATE(", "SUM(S[x])", ")"]
+    assert m["isHidden"] is True
