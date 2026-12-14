@@ -334,3 +334,14 @@ def test_abs_impossible_ignores_decimal_thresholds():
     assert not any("can never hold" in f for f in lint_dax("1.0 > ABS([x])"))
     assert any("can never hold" in f for f in lint_dax("ABS([x]) < 0"))
     assert any("can never hold" in f for f in lint_dax("0 > ABS([x])"))
+
+
+def test_var_assignment_is_not_a_comparison():
+    for expr in (
+        "VAR x = BLANK() RETURN x",
+        "VAR f = TRUE() RETURN f",
+        "VAR g = FALSE() RETURN g",
+    ):
+        assert lint_dax(expr) == [], expr
+    assert any("ISBLANK" in f for f in lint_dax("VAR v = 1 RETURN IF([x] = BLANK(), 0, 1)"))
+    assert any("[flag]" in f for f in lint_dax("VAR f = 1 RETURN [flag] = TRUE()"))
