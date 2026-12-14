@@ -220,3 +220,20 @@ def test_closing_paren_at_property_indent_stays_in_expression(tmp_path):
     m = load_pbip(tmp_path)["tables"][0]["measures"][0]
     assert [ln.strip() for ln in m["expression"].splitlines()] == ["CALCULATE(", "SUM(S[x])", ")"]
     assert m["isHidden"] is True
+
+
+def test_calculated_column_name_excludes_its_expression(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tcolumn Calc = [a] + [b]\n"
+        "\t\tdataType: int64\n"
+        "\tcolumn 'Net = Gross' = [g]\n"
+        "\tcolumn Plain\n"
+        "\t\tdataType: string\n",
+        encoding="utf-8",
+    )
+    cols = load_pbip(tmp_path)["tables"][0]["columns"]
+    assert [c["name"] for c in cols] == ["Calc", "Net = Gross", "Plain"]
+    assert cols[0]["dataType"] == "int64"
