@@ -29,3 +29,12 @@ def test_mermaid_er_sanitises_special_characters():
     assert "A_B ||--o{ C_D : has" in text
     assert "A|B" not in text
     assert "C}D" not in text
+
+
+def test_mermaid_er_tolerates_null_relationship_endpoints():
+    text = mermaid_er({"relationships": [
+        {"fromTable": None, "toTable": "Date"},
+        {"fromTable": "Sales", "toTable": None},
+    ]})
+    assert text.splitlines()[0] == "erDiagram"
+    assert len(text.splitlines()) == 3
