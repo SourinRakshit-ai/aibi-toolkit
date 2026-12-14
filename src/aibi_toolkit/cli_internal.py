@@ -125,6 +125,7 @@ def cmd_lint(
 
 
 def cmd_diff(old_path: str, new_path: str, json_out: bool = False) -> int:
+    import csv
     import json
 
     from aibi_toolkit.csvio import diff_inventories, import_measures
@@ -135,7 +136,7 @@ def cmd_diff(old_path: str, new_path: str, json_out: bool = False) -> int:
         except OSError as exc:
             print(f"aibi: cannot read {path}: {exc.strerror or exc}", file=sys.stderr)
             return 2
-        except (ValueError, UnicodeDecodeError) as exc:
+        except (ValueError, UnicodeDecodeError, csv.Error) as exc:
             print(f"aibi: {path}: {exc}", file=sys.stderr)
             return 2
     changes = diff_inventories(old_path, new_path)
