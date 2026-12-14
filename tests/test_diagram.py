@@ -29,3 +29,16 @@ def test_mermaid_er_sanitises_special_characters():
     assert "A_B ||--o{ C_D : has" in text
     assert "A|B" not in text
     assert "C}D" not in text
+
+
+def test_mermaid_er_keeps_colliding_table_names_distinct():
+    text = mermaid_er({"relationships": [
+        {"fromTable": "Sales Data", "toTable": "Date"},
+        {"fromTable": "Sales-Data", "toTable": "Date"},
+        {"fromTable": "Sales Data", "toTable": "Sales-Data"},
+    ]})
+    assert text.splitlines()[1:] == [
+        "    Sales_Data ||--o{ Date : has",
+        "    Sales_Data_2 ||--o{ Date : has",
+        "    Sales_Data ||--o{ Sales_Data_2 : has",
+    ]
