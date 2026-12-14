@@ -153,6 +153,12 @@ def _blank_non_code(expression: str) -> str:
     return _NON_CODE_RE.sub(lambda match: "_" * len(match.group(0)), expression)
 
 
+# A slash is safe when the denominator starts with a numeric literal (or the
+# slash has no denominator at all); anything else can vary with context.
+_VARIABLE_SLASH = (
+    r"/\s*(?![+-]?\s*(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?![\w.])|[),]|$))"
+)
+
 _COMPILED: tuple[tuple[Rule, re.Pattern[str]], ...] = tuple(
     (rule, re.compile(rule.pattern, re.IGNORECASE)) for rule in RULES
 )
@@ -167,7 +173,7 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
             # it cannot divide by zero — only flag variable denominators.
             code = _blank_non_code(expression)
             stripped = re.sub(r"(?i)\bDIVIDE\s*\([^()]*\)", "", code)
-            variable_slash = re.search(r"/\s*(?![\d\s]*(?:\)|,|$))", stripped)
+            variable_slash = re.search(_VARIABLE_SLASH, stripped)
             if variable_slash and not re.search(r"(?i)\bDIVIDE\s*\(", code):
                 findings.append((rule.name, rule.message))
         elif rule.name == "empty_in":
