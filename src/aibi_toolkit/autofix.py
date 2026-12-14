@@ -63,6 +63,6 @@ def autofix_model(model: Model) -> dict[str, Any]:
                         changes.append(f"measure '{m['name']}' -> '{fixed}'")
                         m["name"] = fixed
             if not m.get("formatString"):
-                m["formatString"] = suggest_format(m.get("expression", ""))
+                m["formatString"] = suggest_format(str(m.get("expression") or ""))
                 changes.append(f"format for '{m.get('name', '?')}' -> {m['formatString']}")
     return {"changes": changes, "count": len(changes), "skipped": skipped}
