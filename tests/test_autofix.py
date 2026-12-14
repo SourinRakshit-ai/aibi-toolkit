@@ -83,3 +83,26 @@ def test_autofix_tolerates_a_null_expression():
     result = autofix_model(model)
     assert result["count"] == 2
     assert all(m["formatString"] for m in model["tables"][0]["measures"])
+
+
+def test_autofix_rewrites_references_to_renamed_measures():
+    from aibi_toolkit.autofix import autofix_model
+
+    model = {"tables": [
+        {"name": "Sales", "columns": [{"name": "total_cost"}], "measures": [
+            {"name": "total_sales", "expression": "SUM(Sales[amt])", "formatString": "0"},
+            {"name": "Margin", "formatString": "0", "expression": (
+                '[total_sales] - Sales[total_sales] - \'Sales\'[total_sales]'
+                ' + "[total_sales]" // [total_sales]\n + [total_cost]'
+            )},
+            {"name": "total_cost2", "expression": "[total_sales] / 2", "formatString": "0"},
+        ]},
+    ]}
+    result = autofix_model(model)
+    margin = model["tables"][0]["measures"][1]["expression"]
+    assert margin == (
+        '[Total Sales] - Sales[Total Sales] - \'Sales\'[Total Sales]'
+        ' + "[total_sales]" // [total_sales]\n + [total_cost]'
+    )
+    assert model["tables"][0]["measures"][2]["expression"] == "[Total Sales] / 2"
+    assert any("Margin" in c for c in result["changes"])
