@@ -312,11 +312,11 @@ def load_pbip(path: str | Path) -> Model:
 
     tables: list[dict[str, Any]] = []
     for tmdl in sorted((definition / "tables").glob("*.tmdl")):
-        tables.extend(_parse_table_tmdl(tmdl.read_text(encoding="utf-8"))["tables"])
+        tables.extend(_parse_table_tmdl(tmdl.read_text(encoding="utf-8-sig"))["tables"])
 
     relationships: list[dict[str, Any]] = []
     rels = definition / "relationships.tmdl"
     if rels.is_file():
-        relationships.extend(_parse_relationship_tmdl(rels.read_text(encoding="utf-8")))
+        relationships.extend(_parse_relationship_tmdl(rels.read_text(encoding="utf-8-sig")))
 
     return {"tables": tables, "relationships": relationships}
