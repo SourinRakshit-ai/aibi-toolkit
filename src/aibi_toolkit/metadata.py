@@ -61,7 +61,7 @@ def load_model(path: str) -> Model:
     if p.is_dir():
         from .tmdl import load_pbip
         return load_pbip(p)
-    return validate_model(json.loads(p.read_text(encoding="utf-8")))
+    return validate_model(json.loads(p.read_text(encoding="utf-8-sig")))
 
 
 def list_tables(model: Model) -> list[str]:
