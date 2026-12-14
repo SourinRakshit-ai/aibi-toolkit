@@ -8,8 +8,8 @@ def mermaid_er(model: Model) -> str:
     """Render relationships as a mermaid erDiagram block."""
     lines = ["erDiagram"]
     for r in model.get("relationships", []):
-        f = _safe(r.get("fromTable", "?"))
-        t = _safe(r.get("toTable", "?"))
+        f = _safe(str(r.get("fromTable") or "?"))
+        t = _safe(str(r.get("toTable") or "?"))
         lines.append(f"    {f} ||--o{{ {t} : has")
     return "\n".join(lines)
 
