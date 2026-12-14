@@ -327,3 +327,26 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_sarif_points_duplicate_named_measures_at_their_own_index():
+    from aibi_toolkit.lint import lint_model_findings
+    from aibi_toolkit.sarif import build_sarif
+
+    def uris(model):
+        doc = build_sarif(lint_model_findings(model), "m.json", model)
+        return [
+            r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+            for r in doc["runs"][0]["results"]
+        ]
+
+    both = {"tables": [{"name": "T", "measures": [
+        {"name": "M", "expression": "IFERROR([a], 0)"},
+        {"name": "M", "expression": "IFERROR([b], 0)"},
+    ]}]}
+    assert uris(both) == ["m.json#/tables/0/measures/0", "m.json#/tables/0/measures/1"]
+    first_only = {"tables": [{"name": "T", "measures": [
+        {"name": "M", "expression": "IFERROR([a], 0)"},
+        {"name": "M", "expression": "[b]"},
+    ]}]}
+    assert uris(first_only) == ["m.json#/tables/0/measures/0"]
