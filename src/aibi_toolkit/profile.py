@@ -30,7 +30,7 @@ def _code_only(expression: str) -> str:
 
 def expression_weight(expression: str) -> int:
     """Rough complexity score for a DAX expression."""
-    if not expression:
+    if not isinstance(expression, str) or not expression:
         return 0
     code = _code_only(expression)
     return (
