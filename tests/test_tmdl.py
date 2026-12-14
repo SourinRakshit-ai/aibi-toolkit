@@ -125,3 +125,18 @@ def test_measure_name_with_equals_sign_is_parsed_correctly():
     assert _parse_measure_name("measure 'A''B' = SUM([x])") == ("A'B", "SUM([x])")
     assert _parse_measure_name("measure Calc = [x]") == ("Calc", "[x]")
     assert _parse_measure_name("measure 'Broken = [x]") is None
+
+
+def test_tmdl_files_with_a_utf8_bom_load(tmp_path):
+    definition = tmp_path / "definition"
+    (definition / "tables").mkdir(parents=True)
+    (definition / "tables" / "Sales.tmdl").write_bytes(
+        b"\xef\xbb\xbftable Sales\n\tmeasure Total = SUM(Sales[Amount])\n"
+    )
+    (definition / "relationships.tmdl").write_bytes(
+        b"\xef\xbb\xbfrelationship r1\n\tfromColumn: Sales.Key\n\ttoColumn: Date.Key\n"
+    )
+    model = load_pbip(tmp_path)
+    assert [t["name"] for t in model["tables"]] == ["Sales"]
+    assert model["tables"][0]["measures"][0]["name"] == "Total"
+    assert model["relationships"][0]["fromTable"] == "Sales"
