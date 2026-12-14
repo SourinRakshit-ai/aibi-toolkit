@@ -327,3 +327,11 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_sarif_uri_is_percent_encoded():
+    from aibi_toolkit.sarif import build_sarif
+
+    doc = build_sarif([("My Table", "M #1", "raw_division", "msg")], "my models/a#b.json")
+    uri = doc["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    assert uri == "my%20models/a%23b.json#/tables/My%20Table/measures/M%20%231"
