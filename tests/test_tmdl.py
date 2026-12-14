@@ -125,3 +125,20 @@ def test_measure_name_with_equals_sign_is_parsed_correctly():
     assert _parse_measure_name("measure 'A''B' = SUM([x])") == ("A'B", "SUM([x])")
     assert _parse_measure_name("measure Calc = [x]") == ("Calc", "[x]")
     assert _parse_measure_name("measure 'Broken = [x]") is None
+
+
+def test_calculated_column_name_excludes_its_expression(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tcolumn Calc = [a] + [b]\n"
+        "\t\tdataType: int64\n"
+        "\tcolumn 'Net = Gross' = [g]\n"
+        "\tcolumn Plain\n"
+        "\t\tdataType: string\n",
+        encoding="utf-8",
+    )
+    cols = load_pbip(tmp_path)["tables"][0]["columns"]
+    assert [c["name"] for c in cols] == ["Calc", "Net = Gross", "Plain"]
+    assert cols[0]["dataType"] == "int64"
