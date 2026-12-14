@@ -125,3 +125,18 @@ def test_measure_name_with_equals_sign_is_parsed_correctly():
     assert _parse_measure_name("measure 'A''B' = SUM([x])") == ("A'B", "SUM([x])")
     assert _parse_measure_name("measure Calc = [x]") == ("Calc", "[x]")
     assert _parse_measure_name("measure 'Broken = [x]") is None
+
+
+def test_calculation_group_block_does_not_leak_properties(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Calc.tmdl").write_text(
+        "table Calc\n"
+        "\tcolumn Name\n"
+        "\t\tdataType: string\n"
+        "\tcalculationGroup\n"
+        "\t\tformatString: 0\n",
+        encoding="utf-8",
+    )
+    column = load_pbip(tmp_path)["tables"][0]["columns"][0]
+    assert column == {"name": "Name", "dataType": "string"}
