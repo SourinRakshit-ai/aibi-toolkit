@@ -31,3 +31,14 @@ def test_expression_weight_ignores_names_strings_and_comments():
     assert expression_weight("[x] /* return */") == 1
     assert expression_weight("VAR x = 1 RETURN x") == 3
     assert expression_weight("CALCULATE(FILTER(1, 1), 1)") == 3
+
+
+def test_profile_tolerates_non_string_expressions():
+    from aibi_toolkit.profile import profile_model
+
+    model = {"tables": [{"name": "T", "measures": [
+        {"name": "A", "expression": 123},
+        {"name": "B", "expression": ["x"]},
+        {"name": "C", "expression": "CALCULATE([x])"},
+    ]}]}
+    assert profile_model(model)["count"] == 3
