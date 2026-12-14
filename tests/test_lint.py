@@ -327,3 +327,10 @@ def test_empty_in_lint_rule():
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
+
+
+def test_abs_impossible_ignores_decimal_thresholds():
+    assert not any("can never hold" in f for f in lint_dax("ABS([x]) < 0.01"))
+    assert not any("can never hold" in f for f in lint_dax("1.0 > ABS([x])"))
+    assert any("can never hold" in f for f in lint_dax("ABS([x]) < 0"))
+    assert any("can never hold" in f for f in lint_dax("0 > ABS([x])"))
