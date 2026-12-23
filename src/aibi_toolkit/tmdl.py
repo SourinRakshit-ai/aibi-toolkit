@@ -200,7 +200,7 @@ def _parse_table_tmdl(text: str) -> Model:
             continue
 
         if first.lower() in {"partition", "hierarchy", "calendar",
-                             "calculationGroup", "expression", "annotation"}:
+                             "calculationgroup", "expression", "annotation"}:
             # accepted but not needed for the toolkit's checks
             node = None
             measure = None
