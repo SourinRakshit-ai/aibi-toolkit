@@ -174,7 +174,8 @@ def _parse_table_tmdl(text: str) -> Model:
             continue
 
         if first.lower() == "column":
-            col = {"name": _tmdl_name(rest.strip())}
+            assignment = _split_measure_assignment(rest)
+            col = {"name": _tmdl_name(assignment[0] if assignment else rest.strip())}
             table["columns"].append(col)
             node = col
             measure = None
