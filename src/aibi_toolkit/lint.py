@@ -114,7 +114,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "abs_impossible",
-        r"\bABS\s*\([^()]*\)\s*<\s*0\b|\b0\s*>\s*ABS\s*\([^()]*\)",
+        r"\bABS\s*\([^()]*\)\s*<\s*0(?![\w.])|(?<![\w.])0\s*>\s*ABS\s*\([^()]*\)",
         "ABS(x) < 0 can never hold — check the sign or drop the condition",
     ),
     Rule(
