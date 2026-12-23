@@ -153,6 +153,8 @@ def _blank_non_code(expression: str) -> str:
     return _NON_CODE_RE.sub(lambda match: "_" * len(match.group(0)), expression)
 
 
+_VAR_ASSIGN_RE = re.compile(r"(\bVAR\s+\w+\s*)=", re.IGNORECASE)
+
 _COMPILED: tuple[tuple[Rule, re.Pattern[str]], ...] = tuple(
     (rule, re.compile(rule.pattern, re.IGNORECASE)) for rule in RULES
 )
@@ -173,7 +175,7 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
         elif rule.name == "empty_in":
             if compiled.search(_blank_non_code(expression)):
                 findings.append((rule.name, rule.message))
-        elif compiled.search(expression):
+        elif compiled.search(_VAR_ASSIGN_RE.sub(r"\1 ", expression)):
             findings.append((rule.name, rule.message))
     return findings
 
