@@ -368,3 +368,10 @@ def test_raw_division_ignores_decimal_and_leading_constant_denominators():
     assert any("DIVIDE" in f for f in lint_dax("[x] / 100 * [a] / [b]"))
     assert any("DIVIDE" in f for f in lint_dax("[x] / 2x"))
     assert any("DIVIDE" in f for f in lint_dax("[x] / [y] * 100"))
+
+
+def test_raw_division_is_not_hidden_by_a_divide_call_elsewhere():
+    assert any("DIVIDE" in f for f in lint_dax("DIVIDE([a], [b]) + [x] / [y]"))
+    assert any("DIVIDE" in f for f in lint_dax("DIVIDE([a], ([b] - [c])) + [x] / [y]"))
+    assert lint_dax("DIVIDE([a], ([b] - [c])) + 1") == []
+    assert lint_dax("DIVIDE([a], [b]) + DIVIDE([c], [d])") == []

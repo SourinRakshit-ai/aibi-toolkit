@@ -178,6 +178,23 @@ _VARIABLE_SLASH = (
     r"/\s*(?![+-]?\s*(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?![\w.])|[),]|$))"
 )
 
+def _strip_divide_calls(code: str) -> str:
+    """Remove every DIVIDE(...) call, nested parentheses included."""
+    out: list[str] = []
+    position = 0
+    for match in re.finditer(r"\bDIVIDE\s*\(", code, re.IGNORECASE):
+        if match.start() < position:
+            continue
+        depth, index = 1, match.end()
+        while index < len(code) and depth:
+            depth += {"(": 1, ")": -1}.get(code[index], 0)
+            index += 1
+        out.append(code[position:match.start()])
+        position = index
+    out.append(code[position:])
+    return "".join(out)
+
+
 _COMPILED: tuple[tuple[Rule, re.Pattern[str]], ...] = tuple(
     (rule, re.compile(rule.pattern, re.IGNORECASE)) for rule in RULES
 )
@@ -191,9 +208,9 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
             # A constant denominator cannot vary with filter context, so
             # it cannot divide by zero — only flag variable denominators.
             code = _blank_non_code(expression)
-            stripped = re.sub(r"(?i)\bDIVIDE\s*\([^()]*\)", "", code)
+            stripped = _strip_divide_calls(code)
             variable_slash = re.search(_VARIABLE_SLASH, stripped)
-            if variable_slash and not re.search(r"(?i)\bDIVIDE\s*\(", code):
+            if variable_slash:
                 findings.append((rule.name, rule.message))
         elif rule.name == "empty_in":
             if compiled.search(_blank_non_code(expression)):
