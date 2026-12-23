@@ -67,6 +67,22 @@ def _dedent(text: str) -> str:
     return "\n".join(line[margin:] for line in lines).strip("\n")
 
 
+_CHILD_KEYWORDS = frozenset(
+    {"annotation", "changedproperty", "extendedproperty", "kpi", "formatstringdefinition", "detailrowsdefinition"}
+)
+
+
+_BARE_FLAGS = frozenset({"ishidden", "iskey", "isdatatypeinferred", "isnameinferred", "isprivate"})
+
+
+def _is_property_line(s: str) -> bool:
+    return (
+        bool(re.match(r"[A-Za-z]\w*\s*:", s))
+        or s.split(" ", 1)[0].lower() in _CHILD_KEYWORDS
+        or s.lower() in _BARE_FLAGS
+    )
+
+
 def _tmdl_name(raw: str) -> str:
     """Unquote a TMDL name and unescape doubled quotes."""
     raw = raw.strip()
@@ -83,10 +99,37 @@ def _parse_table_tmdl(text: str) -> Model:
     node: dict[str, Any] | None = None  # object current properties attach to
     in_measure_block = False
     block_lines: list[str] = []
+    expr_lines: list[str] | None = None  # unfenced expression on following lines
+    expr_indent: int | None = None
+    measure_indent = 0
+
+    def finish_expression() -> None:
+        nonlocal expr_lines
+        if expr_lines is not None and measure is not None:
+            measure["expression"] = _dedent("\n".join(expr_lines))
+        expr_lines = None
 
     for raw in text.splitlines():
         stripped = raw.rstrip()
         s = stripped.strip()
+
+        if expr_lines is not None:
+            indent = len(raw) - len(raw.lstrip(" \t"))
+            if not s:
+                expr_lines.append("")
+                continue
+            if expr_indent is None and s == "```":
+                expr_lines = None
+                in_measure_block = True
+                block_lines = ["```"]
+                continue
+            if indent > measure_indent and not _is_property_line(s):
+                if expr_indent is None:
+                    expr_indent = indent
+                expr_lines.append(stripped)
+                continue
+            finish_expression()
+
         if not s or s.startswith("//"):
             continue
         _ = _strip_desc(s)  # descriptions are legal but carry no model data
@@ -124,6 +167,10 @@ def _parse_table_tmdl(text: str) -> Model:
             if expr_start.strip() == "```":
                 in_measure_block = True
                 block_lines = ["```"]
+            elif not expr_start.strip():
+                expr_lines = []
+                expr_indent = None
+                measure_indent = len(raw) - len(raw.lstrip(" \t"))
             continue
 
         if first.lower() == "column":
@@ -167,6 +214,7 @@ def _parse_table_tmdl(text: str) -> Model:
                 node[fields[key]] = value
             continue
 
+    finish_expression()
     return {"tables": tables}
 
 
