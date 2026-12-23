@@ -383,3 +383,26 @@ def test_sarif_uri_is_percent_encoded():
     doc = build_sarif([("My Table", "M #1", "raw_division", "msg")], "my models/a#b.json")
     uri = doc["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
     assert uri == "my%20models/a%23b.json#/tables/My%20Table/measures/M%20%231"
+
+
+def test_sarif_points_duplicate_named_measures_at_their_own_index():
+    from aibi_toolkit.lint import lint_model_findings
+    from aibi_toolkit.sarif import build_sarif
+
+    def uris(model):
+        doc = build_sarif(lint_model_findings(model), "m.json", model)
+        return [
+            r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+            for r in doc["runs"][0]["results"]
+        ]
+
+    both = {"tables": [{"name": "T", "measures": [
+        {"name": "M", "expression": "IFERROR([a], 0)"},
+        {"name": "M", "expression": "IFERROR([b], 0)"},
+    ]}]}
+    assert uris(both) == ["m.json#/tables/0/measures/0", "m.json#/tables/0/measures/1"]
+    first_only = {"tables": [{"name": "T", "measures": [
+        {"name": "M", "expression": "IFERROR([a], 0)"},
+        {"name": "M", "expression": "[b]"},
+    ]}]}
+    assert uris(first_only) == ["m.json#/tables/0/measures/0"]

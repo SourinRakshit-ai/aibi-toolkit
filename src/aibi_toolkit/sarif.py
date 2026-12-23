@@ -6,7 +6,7 @@ from typing import Any
 from urllib.parse import quote
 
 from . import __version__
-from .lint import RULES
+from .lint import RULES, lint_findings
 from .metadata import Model
 
 REPO_URL = "https://github.com/SourinRakshit-ai/aibi-toolkit"
@@ -16,14 +16,19 @@ def _escape(part: str) -> str:
     return part.replace("~", "~0").replace("/", "~1")
 
 
-def _measure_pointers(model: Model) -> dict[tuple[str, str], str]:
-    """Map (table, measure) pairs to RFC 6901 pointers using array indices."""
-    out: dict[tuple[str, str], str] = {}
+def _measure_pointers(model: Model) -> dict[tuple[str, str], list[tuple[str, set[str]]]]:
+    """Map (table, measure) pairs to (RFC 6901 pointer, firing rules) per measure.
+
+    Measures that share a name in one table get one entry each, in model
+    order, so a finding can be matched to the measure that produced it.
+    """
+    out: dict[tuple[str, str], list[tuple[str, set[str]]]] = {}
     for table_index, table in enumerate(model.get("tables", [])):
         table_name = str(table.get("name", "?"))
         for measure_index, measure in enumerate(table.get("measures", [])):
-            out[(table_name, str(measure.get("name", "?")))] = (
-                f"#/tables/{table_index}/measures/{measure_index}"
+            rules = {rule for rule, _ in lint_findings(str(measure.get("expression", "")))}
+            out.setdefault((table_name, str(measure.get("name", "?"))), []).append(
+                (f"#/tables/{table_index}/measures/{measure_index}", rules)
             )
     return out
 
@@ -42,8 +47,17 @@ def build_sarif(
     """
     pointers = _measure_pointers(model) if model is not None else {}
     results: list[dict[str, Any]] = []
+    used: dict[tuple[str, str, str], int] = {}
     for table, measure, rule_id, message in findings:
-        pointer = pointers.get((table, measure))
+        entries = pointers.get((table, measure), [])
+        owners = [pointer for pointer, rules in entries if rule_id in rules] or [
+            pointer for pointer, _ in entries
+        ]
+        pointer = None
+        if owners:
+            turn = used.get((table, measure, rule_id), 0)
+            used[(table, measure, rule_id)] = turn + 1
+            pointer = owners[min(turn, len(owners) - 1)]
         if pointer is None:
             pointer = (
                 f"#/tables/{_escape(table)}/measures/{_escape(measure)}"
