@@ -155,6 +155,23 @@ def _blank_non_code(expression: str) -> str:
 
 _VAR_ASSIGN_RE = re.compile(r"(\bVAR\s+\w+\s*)=", re.IGNORECASE)
 
+
+def _mask_non_code(expression: str) -> str:
+    """Blank the inside of literals, names and comments, keeping their delimiters.
+
+    Rules that match a column reference or quoted table still see its
+    shape, but keywords inside a string, comment or name cannot match.
+    """
+
+    def mask(match: re.Match[str]) -> str:
+        text = match.group(0)
+        if text[0] in "\"'[":
+            return text[0] + "_" * (len(text) - 2) + text[-1]
+        return " " * len(text)
+
+    return _NON_CODE_RE.sub(mask, expression)
+
+
 _COMPILED: tuple[tuple[Rule, re.Pattern[str]], ...] = tuple(
     (rule, re.compile(rule.pattern, re.IGNORECASE)) for rule in RULES
 )
@@ -175,7 +192,7 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
         elif rule.name == "empty_in":
             if compiled.search(_blank_non_code(expression)):
                 findings.append((rule.name, rule.message))
-        elif compiled.search(_VAR_ASSIGN_RE.sub(r"\1 ", expression)):
+        elif compiled.search(_VAR_ASSIGN_RE.sub(r"\1 ", _mask_non_code(expression))):
             findings.append((rule.name, rule.message))
     return findings
 
