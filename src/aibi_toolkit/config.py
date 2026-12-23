@@ -17,6 +17,10 @@ DEFAULTS: dict[str, str | int] = {
 }
 
 
+class ConfigError(ValueError):
+    """The config file exists but cannot be parsed."""
+
+
 def _strip_comment(raw: str) -> str:
     """Drop a trailing `# comment`, ignoring hashes inside quoted values."""
     quote: str | None = None
@@ -39,6 +43,8 @@ def _parse_simple_toml(text: str) -> dict[str, Any]:
         line = _strip_comment(raw).strip()
         if not line:
             continue
+        if line.startswith("[") and not line.endswith("]"):
+            raise ValueError(f"unterminated table header: {line!r}")
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1].strip()
             data.setdefault(section, {})
@@ -63,8 +69,11 @@ def load_config(path: str | Path) -> dict[str, str | int]:
     p = Path(path)
     if not p.exists():
         return dict(DEFAULTS)
-    text = p.read_text(encoding="utf-8")
-    data = tomllib.loads(text) if tomllib is not None else _parse_simple_toml(text)
+    text = p.read_text(encoding="utf-8-sig")
+    try:
+        data = tomllib.loads(text) if tomllib is not None else _parse_simple_toml(text)
+    except ValueError as exc:  # tomllib.TOMLDecodeError is a ValueError
+        raise ConfigError(f"{p}: invalid TOML ({exc})") from exc
     return {**DEFAULTS, **data.get("aibi", {})}
 
 
