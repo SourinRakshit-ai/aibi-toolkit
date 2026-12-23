@@ -60,3 +60,14 @@ def test_autofix_collision_check_is_per_table_and_idempotent():
     assert [t["measures"][0]["name"] for t in model["tables"]] == ["Total", "Total"]
     assert first["skipped"] == []
     assert autofix_model(model)["count"] == 0
+
+
+def test_autofix_never_renames_a_measure_to_an_empty_name():
+    from aibi_toolkit.autofix import autofix_model
+
+    model = {"tables": [{"name": "T", "measures": [
+        {"name": "___", "expression": "1", "formatString": "0"},
+    ]}]}
+    result = autofix_model(model)
+    assert model["tables"][0]["measures"][0]["name"] == "___"
+    assert any("empty" in note for note in result["skipped"])
