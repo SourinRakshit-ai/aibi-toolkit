@@ -177,3 +177,11 @@ def test_autofix_and_format_report_tolerate_nameless_measures(tmp_path):
     out = tmp_path / "formats.csv"
     format_report(model, out)
     assert 'T,?,"#,0.00"' in out.read_text(encoding="utf-8")
+
+
+def test_load_model_reads_json_with_a_utf8_bom(tmp_path):
+    from aibi_toolkit.metadata import load_model
+
+    path = tmp_path / "model.json"
+    path.write_bytes(b"\xef\xbb\xbf" + b'{"tables": [{"name": "Sales"}]}')
+    assert load_model(str(path))["tables"][0]["name"] == "Sales"
