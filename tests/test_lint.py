@@ -360,3 +360,11 @@ def test_rules_ignore_strings_comments_and_bracketed_names():
     assert any("IFERROR" in f for f in lint_dax('IFERROR([x], "IFERROR")'))
     assert any("DISTINCTCOUNT" in f for f in lint_dax("COUNTROWS(VALUES('Sales'[Region]))"))
     assert any("ISBLANK" in f for f in lint_dax("[x] = BLANK() // c"))
+
+
+def test_raw_division_ignores_decimal_and_leading_constant_denominators():
+    for expr in ("[x] / 1.5", "[x] / 100 * [Rate]", "[x] / .5", "[x] / 1e3 + [y]"):
+        assert lint_dax(expr) == [], expr
+    assert any("DIVIDE" in f for f in lint_dax("[x] / 100 * [a] / [b]"))
+    assert any("DIVIDE" in f for f in lint_dax("[x] / 2x"))
+    assert any("DIVIDE" in f for f in lint_dax("[x] / [y] * 100"))
