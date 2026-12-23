@@ -71,3 +71,15 @@ def test_autofix_never_renames_a_measure_to_an_empty_name():
     result = autofix_model(model)
     assert model["tables"][0]["measures"][0]["name"] == "___"
     assert any("empty" in note for note in result["skipped"])
+
+
+def test_autofix_tolerates_a_null_expression():
+    from aibi_toolkit.autofix import autofix_model
+
+    model = {"tables": [{"name": "T", "measures": [
+        {"name": "A", "expression": None},
+        {"name": "B"},
+    ]}]}
+    result = autofix_model(model)
+    assert result["count"] == 2
+    assert all(m["formatString"] for m in model["tables"][0]["measures"])
