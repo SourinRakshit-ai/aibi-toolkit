@@ -133,8 +133,8 @@ def a_or_an(word: str) -> str:
     # Plurals of the silent-h set follow the same pronunciation.
     if lower in SILENT_H or (lower.endswith("s") and lower[:-1] in SILENT_H):
         return "an"
-    # Capitalized /juː/ words (Unicode, European) follow the u-rule too.
-    if lower.startswith(YOU_SOUND) or lower.startswith(("unicode", "european")):
+    # Capitalized /juː/ words (Unicode, Europe, European, Euro) follow the u-rule too.
+    if lower.startswith(YOU_SOUND) or lower.startswith(("unicode", "euro")):
         return "a"
     # Words beginning with a pronounced "w" sound are "a" despite "o".
     if lower.startswith(("one", "once")):
