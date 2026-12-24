@@ -90,6 +90,15 @@ def test_a_or_an_case_plural_and_phrase():
     assert a_or_an("table") == "a"
 
 
+def test_a_or_an_treats_europe_words_as_consonant_sound():
+    from aibi_toolkit.naming import a_or_an
+
+    assert a_or_an("Europe") == "a"
+    assert a_or_an("European") == "a"
+    assert a_or_an("Eurozone") == "a"
+    assert a_or_an("Europe sales") == "a"
+
+
 def test_split_words_acronym_boundaries():
     from aibi_toolkit.naming import split_words
 
