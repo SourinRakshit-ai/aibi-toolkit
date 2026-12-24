@@ -24,10 +24,17 @@ def truncate(name: str, limit: int = 64) -> str:
     return out
 
 
+_EXPRESSION_NOISE_RE = re.compile(
+    r'"(?:[^"]|"")*"|/\*.*?\*/|//[^\n]*|--[^\n]*',
+    re.DOTALL,
+)
+
+
 def suggest_format(expression: str) -> str:
     """Suggest a format string from a measure expression."""
     from .naming import expand_abbreviations
-    lowered = expression.lower()
+    code = _EXPRESSION_NOISE_RE.sub(" ", expression)
+    lowered = code.lower()
     if re.search(r"\b(?:divide|distinctcount|countrows|counta?x?|countblank)\s*\(", lowered):
         return "#,0"
     if "%" in expand_abbreviations(lowered)[:40]:
