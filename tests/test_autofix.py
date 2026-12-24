@@ -37,6 +37,17 @@ def test_suggest_format_matches_whole_count_functions():
     assert suggest_format("SUM([Rate %])") == "0.0%"
 
 
+def test_suggest_format_ignores_string_literals_and_comments():
+    from aibi_toolkit.autofix import suggest_format
+
+    assert suggest_format('"50% target" & SUM(Sales)') == "$#,0.00"
+    assert suggest_format("SUM(Sales) // 50%") == "$#,0.00"
+    assert suggest_format("/* 50% */ SUM(Sales)") == "$#,0.00"
+    assert suggest_format("SUM(Sales) -- 50%") == "$#,0.00"
+    assert suggest_format('"DIVIDE(x)" & SUM(Sales)') == "$#,0.00"
+    assert suggest_format("SUM([Rate %])") == "0.0%"
+
+
 def test_autofix_never_renames_measures_into_duplicates():
     model = {"tables": [{"name": "T", "measures": [
         {"name": "Total 2", "formatString": "#,0"},
