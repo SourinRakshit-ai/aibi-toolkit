@@ -193,7 +193,13 @@ def _parse_table_tmdl(text: str) -> Model:
 
         if first.lower() == "column":
             assignment = _split_measure_assignment(rest)
-            col = {"name": _tmdl_name(assignment[0] if assignment else rest.strip())}
+            col: dict[str, Any] = {
+                "name": _tmdl_name(assignment[0] if assignment else rest.strip())
+            }
+            if assignment is not None:
+                col["type"] = "calculated"
+                if assignment[1]:
+                    col["expression"] = assignment[1]
             table["columns"].append(col)
             node = col
             measure = None
@@ -224,6 +230,8 @@ def _parse_table_tmdl(text: str) -> Model:
                 "fromcolumn": "fromColumn",
                 "tocolumn": "toColumn",
                 "cardinality": "cardinality",
+                "type": "type",
+                "expression": "expression",
             }
             if key == "isactive":
                 node["isActive"] = value.lower() != "false"

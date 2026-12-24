@@ -239,6 +239,39 @@ def test_calculated_column_name_excludes_its_expression(tmp_path):
     assert cols[0]["dataType"] == "int64"
 
 
+def test_calculated_columns_keep_expression_and_type(tmp_path):
+    from aibi_toolkit.metadata import calculated_columns
+
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tcolumn Calc = 1+1\n"
+        "\t\ttype: calculated\n"
+        "\t\texpression: 1+1\n"
+        "\tcolumn Inline = [a] + [b]\n"
+        "\tcolumn Property\n"
+        "\t\ttype: calculated\n"
+        "\t\texpression: 2*2\n"
+        "\tcolumn Plain\n"
+        "\t\tdataType: string\n",
+        encoding="utf-8",
+    )
+    model = load_pbip(tmp_path)
+    cols = model["tables"][0]["columns"]
+    assert cols == [
+        {"name": "Calc", "type": "calculated", "expression": "1+1"},
+        {"name": "Inline", "type": "calculated", "expression": "[a] + [b]"},
+        {"name": "Property", "type": "calculated", "expression": "2*2"},
+        {"name": "Plain", "dataType": "string"},
+    ]
+    assert [(c["name"], c["expression"]) for c in calculated_columns(model)] == [
+        ("Calc", "1+1"),
+        ("Inline", "[a] + [b]"),
+        ("Property", "2*2"),
+    ]
+
+
 def test_tmdl_files_with_a_utf8_bom_load(tmp_path):
     definition = tmp_path / "definition"
     (definition / "tables").mkdir(parents=True)
