@@ -122,6 +122,19 @@ def test_human_readable_negative_zero_renders_zero():
     assert human_readable(-1) == "-1"
 
 
+def test_human_readable_keeps_fractional_values_below_one():
+    from aibi_toolkit.measure import human_readable
+
+    assert human_readable(0.5) == "0.5"
+    assert human_readable(0.25) == "0.25"
+    assert human_readable(0.001) == "0.001"
+    assert human_readable(0.999) == "0.999"
+    assert human_readable(-0.5) == "-0.5"
+    assert human_readable(1.5) == "1.5"
+    assert human_readable(999) == "999"
+    assert human_readable(-1) == "-1"
+
+
 def test_smart_format_uses_the_magnitude_of_negative_values():
     from aibi_toolkit.measure import smart_format
 
