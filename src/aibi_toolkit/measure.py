@@ -119,7 +119,9 @@ def human_readable(value: float) -> str:
             if abs(rounded) >= 1 and abs(value) >= 0.9999 * scale:
                 return f"{rounded}{suffix}"
         else:
-            return f"{value:,.0f}"
+            if float(value).is_integer():
+                return f"{value:,.0f}"
+            return f"{value:.6g}"
     return str(value)
 
 
