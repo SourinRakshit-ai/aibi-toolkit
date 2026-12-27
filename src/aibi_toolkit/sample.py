@@ -8,13 +8,34 @@ from typing import Any
 
 from .metadata import Model
 
+_SAMPLE_DIMENSIONS = (
+    "Customer",
+    "Product",
+    "Date",
+    "Region",
+    "Store",
+    "Channel",
+    "Promotion",
+    "Currency",
+    "Employee",
+    "Warehouse",
+)
+
 
 def sample_model(tables: int = 3, measures_per_table: int = 2, seed: int = 42) -> Model:
     """Deterministically generate a fake model for demos."""
     rng = random.Random(seed)
-    dims = ["Customer", "Product", "Date"][: max(0, tables - 1)]
+    if tables < 1:
+        names: list[str] = []
+    else:
+        names = ["Sales"] + [
+            _SAMPLE_DIMENSIONS[index - 1]
+            if index <= len(_SAMPLE_DIMENSIONS)
+            else f"Dimension {index}"
+            for index in range(1, tables)
+        ]
     tables_list: list[dict[str, Any]] = []
-    for name in ["Sales", *dims][:tables]:
+    for name in names:
         t: dict[str, Any] = {
             "name": name,
             "columns": [{"name": f"{name[:3].lower()}_id"}],

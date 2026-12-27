@@ -274,8 +274,9 @@ sample model written to out.json
 
 Writes a small `model.json` suitable as scaffolding, or as a feed for the
 other commands. Tables seeded: `Sales`, `Customer`, `Product`, `Date` with
-two measures each. `--tables N` overrides the table count; `N` must be at
-least 1, otherwise the command exits 2.
+two measures each; larger counts add more dimension tables (`Region`, `Store`,
+`Channel`, …) so `--tables N` always writes exactly `N` tables. `N` must be
+at least 1, otherwise the command exits 2.
 
 ### Exit codes
 
