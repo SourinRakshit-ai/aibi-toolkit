@@ -272,6 +272,37 @@ def test_calculated_columns_keep_expression_and_type(tmp_path):
     ]
 
 
+def test_calculated_columns_parse_multiline_and_fenced_expressions(tmp_path):
+    from aibi_toolkit.metadata import calculated_columns
+
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tcolumn Unfenced =\n"
+        "\t\t\t[a] + [b]\n"
+        "\t\tformatString: 0.0\n"
+        "\tcolumn Fenced = ```\n"
+        "\t\t\t[a] * 2\n"
+        "\t\t\t```\n"
+        "\tcolumn Inline = [a] - [b]\n",
+        encoding="utf-8",
+    )
+    model = load_pbip(tmp_path)
+    cols = model["tables"][0]["columns"]
+    assert [(c["name"], c.get("expression")) for c in cols] == [
+        ("Unfenced", "[a] + [b]"),
+        ("Fenced", "[a] * 2"),
+        ("Inline", "[a] - [b]"),
+    ]
+    assert cols[0]["formatString"] == "0.0"
+    assert [(c["name"], c["expression"]) for c in calculated_columns(model)] == [
+        ("Unfenced", "[a] + [b]"),
+        ("Fenced", "[a] * 2"),
+        ("Inline", "[a] - [b]"),
+    ]
+
+
 def test_tmdl_files_with_a_utf8_bom_load(tmp_path):
     definition = tmp_path / "definition"
     (definition / "tables").mkdir(parents=True)
