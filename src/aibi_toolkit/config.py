@@ -74,7 +74,10 @@ def load_config(path: str | Path) -> dict[str, str | int]:
         data = tomllib.loads(text) if tomllib is not None else _parse_simple_toml(text)
     except ValueError as exc:  # tomllib.TOMLDecodeError is a ValueError
         raise ConfigError(f"{p}: invalid TOML ({exc})") from exc
-    return {**DEFAULTS, **data.get("aibi", {})}
+    section = data.get("aibi", {})
+    if not isinstance(section, dict):
+        raise ConfigError(f"{p}: [aibi] must be a table")
+    return {**DEFAULTS, **section}
 
 
 def validate_config(cfg: dict[str, Any]) -> list[str]:

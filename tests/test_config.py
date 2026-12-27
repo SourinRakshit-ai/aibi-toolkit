@@ -74,6 +74,21 @@ def test_load_config_reports_malformed_toml_as_config_error(tmp_path):
     assert str(p) in str(exc.value)
 
 
+def test_load_config_rejects_a_non_table_aibi_section(tmp_path, monkeypatch):
+    import pytest
+
+    from aibi_toolkit import config
+    from aibi_toolkit.config import ConfigError
+
+    p = tmp_path / "aibi.toml"
+    p.write_text('aibi = "oops"\n', encoding="utf-8")
+    if config.tomllib is None:
+        monkeypatch.setattr(config, "_parse_simple_toml", lambda _text: {"aibi": "oops"})
+    with pytest.raises(ConfigError, match="must be a table") as exc:
+        config.load_config(p)
+    assert str(p) in str(exc.value)
+
+
 def test_fallback_parser_reports_malformed_toml_as_config_error(tmp_path, monkeypatch):
     import pytest
 
