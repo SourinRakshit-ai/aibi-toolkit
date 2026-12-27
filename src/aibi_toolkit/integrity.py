@@ -55,9 +55,12 @@ def orphan_tables(model: Model) -> list[str]:
 
 
 def role_playing_dimensions(model: Model) -> dict[str, list[str]]:
-    """Detect a date/lookup table joined multiple times."""
+    """Detect a date/lookup table joined multiple times (case-insensitive names)."""
     counts: dict[str, list[str]] = {}
+    names: dict[str, str] = {}
     for r in model.get("relationships", []):
         to_table = r.get("toTable")
-        counts.setdefault(to_table, []).append(r.get("fromTable", "?"))
-    return {t: srcs for t, srcs in counts.items() if len(srcs) > 1}
+        key = _table_key(to_table)
+        names.setdefault(key, str(to_table))
+        counts.setdefault(key, []).append(r.get("fromTable", "?"))
+    return {names[key]: srcs for key, srcs in counts.items() if len(srcs) > 1}
