@@ -37,7 +37,7 @@ def suggest_format(expression: str) -> str:
     lowered = code.lower()
     if re.search(r"\b(?:divide|distinctcount|countrows|counta?x?|countblank)\s*\(", lowered):
         return "#,0"
-    if "%" in expand_abbreviations(lowered)[:40]:
+    if "%" in expand_abbreviations(lowered):
         return "0.0%"
     return "$#,0.00"
 
