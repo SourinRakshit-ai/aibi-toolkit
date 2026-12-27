@@ -115,17 +115,19 @@ def _parse_table_tmdl(text: str) -> Model:
     table: dict[str, Any] | None = None
     measure: dict[str, Any] | None = None
     node: dict[str, Any] | None = None  # object current properties attach to
-    in_measure_block = False
+    in_expression_block = False
     block_lines: list[str] = []
     expr_lines: list[str] | None = None  # unfenced expression on following lines
     expr_indent: int | None = None
-    measure_indent = 0
+    expr_owner: dict[str, Any] | None = None
+    expr_owner_indent = 0
 
     def finish_expression() -> None:
-        nonlocal expr_lines
-        if expr_lines is not None and measure is not None:
-            measure["expression"] = _dedent("\n".join(expr_lines))
+        nonlocal expr_lines, expr_owner
+        if expr_lines is not None and expr_owner is not None:
+            expr_owner["expression"] = _dedent("\n".join(expr_lines))
         expr_lines = None
+        expr_owner = None
 
     for raw in text.splitlines():
         stripped = raw.rstrip()
@@ -138,10 +140,11 @@ def _parse_table_tmdl(text: str) -> Model:
                 continue
             if expr_indent is None and s == "```":
                 expr_lines = None
-                in_measure_block = True
+                expr_owner = None
+                in_expression_block = True
                 block_lines = ["```"]
                 continue
-            if indent > measure_indent and not _is_property_line(s):
+            if indent > expr_owner_indent and not _is_property_line(s):
                 if expr_indent is None:
                     expr_indent = indent
                 expr_lines.append(stripped)
@@ -153,13 +156,13 @@ def _parse_table_tmdl(text: str) -> Model:
         _ = _strip_desc(s)  # descriptions are legal but carry no model data
         first, _, rest = s.partition(" ")
 
-        if in_measure_block:
+        if in_expression_block:
             assert node is not None
             close = re.match(r"^\s*```\s*$", s)
             if close:
                 body = "\n".join(block_lines[1:]).strip("\n")
                 node["expression"] = _dedent(body)
-                in_measure_block = False
+                in_expression_block = False
                 continue
             block_lines.append(stripped)
             continue
@@ -183,12 +186,13 @@ def _parse_table_tmdl(text: str) -> Model:
             table["measures"].append(measure)
             node = measure
             if expr_start.strip() == "```":
-                in_measure_block = True
+                in_expression_block = True
                 block_lines = ["```"]
             elif not expr_start.strip():
                 expr_lines = []
+                expr_owner = measure
                 expr_indent = None
-                measure_indent = len(raw) - len(raw.lstrip(" \t"))
+                expr_owner_indent = len(raw) - len(raw.lstrip(" \t"))
             continue
 
         if first.lower() == "column":
@@ -198,8 +202,17 @@ def _parse_table_tmdl(text: str) -> Model:
             }
             if assignment is not None:
                 col["type"] = "calculated"
-                if assignment[1]:
-                    col["expression"] = assignment[1]
+                expr_start = assignment[1]
+                if expr_start.strip() == "```":
+                    in_expression_block = True
+                    block_lines = ["```"]
+                elif expr_start:
+                    col["expression"] = expr_start
+                else:
+                    expr_lines = []
+                    expr_owner = col
+                    expr_indent = None
+                    expr_owner_indent = len(raw) - len(raw.lstrip(" \t"))
             table["columns"].append(col)
             node = col
             measure = None
