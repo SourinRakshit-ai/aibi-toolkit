@@ -33,6 +33,20 @@ def test_orphans():
     assert orphan_tables(model) == ["Lone"]
 
 
+def test_orphan_tables_matches_relationship_names_case_insensitively():
+    from aibi_toolkit.integrity import orphan_tables
+
+    model = {
+        "relationships": [{"fromTable": "sales", "toTable": "DATE"}],
+        "tables": [
+            {"name": "Sales", "columns": [{"name": "x"}]},
+            {"name": "Date", "columns": [{"name": "d"}]},
+            {"name": "Lone", "columns": [{"name": "y"}]},
+        ],
+    }
+    assert orphan_tables(model) == ["Lone"]
+
+
 def test_role_playing():
     from aibi_toolkit.integrity import role_playing_dimensions
     model = {"relationships": [
