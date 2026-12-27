@@ -38,15 +38,19 @@ def check_cardinality(model: Model) -> list[str]:
     ]
 
 
+def _table_key(value: object) -> str:
+    return value.lower() if isinstance(value, str) else ""
+
+
 def orphan_tables(model: Model) -> list[str]:
-    """Tables not connected to any relationship."""
+    """Tables not connected to any relationship (case-insensitive names)."""
     rel_tables: set[str] = set()
     for r in model.get("relationships", []):
-        rel_tables.add(r.get("fromTable"))
-        rel_tables.add(r.get("toTable"))
+        rel_tables.add(_table_key(r.get("fromTable")))
+        rel_tables.add(_table_key(r.get("toTable")))
     return [
         name_of(t) for t in model.get("tables", [])
-        if name_of(t) not in rel_tables and (t.get("columns") or t.get("measures"))
+        if name_of(t).lower() not in rel_tables and (t.get("columns") or t.get("measures"))
     ]
 
 
