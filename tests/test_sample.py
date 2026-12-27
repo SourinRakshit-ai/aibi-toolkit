@@ -28,3 +28,20 @@ def test_sample_csv_uses_column_qualified_expressions(tmp_path):
         assert row["expression"] != "SUM()"
         assert row["expression"].startswith("SUM('")
         assert row["expression"] == f"SUM('{row['table']}'[Amount])"
+
+
+def test_sample_model_honors_large_table_counts():
+    m5 = sample_model(tables=5)
+    assert [t["name"] for t in m5["tables"]] == [
+        "Sales", "Customer", "Product", "Date", "Region",
+    ]
+    assert len(m5["relationships"]) == 4
+
+    m12 = sample_model(tables=12)
+    names = [t["name"] for t in m12["tables"]]
+    assert len(names) == 12 and len(set(names)) == 12
+    assert names[:4] == ["Sales", "Customer", "Product", "Date"]
+    assert len(m12["relationships"]) == 11
+    assert all(r["toTable"] != "Sales" for r in m12["relationships"])
+
+    assert sample_model(tables=0)["tables"] == []

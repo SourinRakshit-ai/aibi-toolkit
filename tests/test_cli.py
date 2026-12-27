@@ -38,6 +38,12 @@ def test_synth_writes_model_json(tmp_path):
     loaded = json.loads(out.read_text())
     assert len(loaded["tables"]) == 2
 
+    out6 = tmp_path / "demo6.json"
+    assert main(["synth", str(out6), "--tables", "6"]) == 0
+    loaded6 = json.loads(out6.read_text())
+    assert len(loaded6["tables"]) == 6
+    assert len(loaded6["relationships"]) == 5
+
 
 def test_export_csv(model_path, tmp_path):
     out = tmp_path / "measures.csv"
