@@ -37,6 +37,14 @@ def test_suggest_format_matches_whole_count_functions():
     assert suggest_format("SUM([Rate %])") == "0.0%"
 
 
+def test_suggest_format_detects_percent_beyond_forty_characters():
+    from aibi_toolkit.autofix import suggest_format
+
+    expression = "SUM([Long Column Name Here That Pushes Percent Marker Beyond Forty Characters %])"
+    assert len(expression) > 40
+    assert suggest_format(expression) == "0.0%"
+
+
 def test_suggest_format_ignores_string_literals_and_comments():
     from aibi_toolkit.autofix import suggest_format
 
