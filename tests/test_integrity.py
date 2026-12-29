@@ -66,6 +66,21 @@ def test_role_playing_dimensions_matches_target_names_case_insensitively():
     assert role_playing_dimensions(model) == {"Date": ["Sales", "Orders"]}
 
 
+def test_role_playing_dimensions_skips_malformed_targets():
+    from aibi_toolkit.integrity import role_playing_dimensions
+
+    model = {"relationships": [
+        {"fromTable": "Sales"},
+        {"fromTable": "Orders", "toTable": None},
+        {"fromTable": "Bad", "toTable": 123},
+        {"fromTable": "Returns", "toTable": "   "},
+        {"fromTable": "Refunds", "toTable": "\t"},
+        {"fromTable": "A", "toTable": "Date"},
+        {"fromTable": "B", "toTable": "date"},
+    ]}
+    assert role_playing_dimensions(model) == {"Date": ["A", "B"]}
+
+
 def test_check_relationships_accepts_common_spellings():
     from aibi_toolkit.integrity import check_relationships
 

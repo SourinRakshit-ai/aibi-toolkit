@@ -60,6 +60,8 @@ def role_playing_dimensions(model: Model) -> dict[str, list[str]]:
     names: dict[str, str] = {}
     for r in model.get("relationships", []):
         to_table = r.get("toTable")
+        if not isinstance(to_table, str) or not to_table.strip():
+            continue
         key = _table_key(to_table)
         names.setdefault(key, str(to_table))
         counts.setdefault(key, []).append(r.get("fromTable", "?"))
