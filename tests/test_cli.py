@@ -321,3 +321,14 @@ def test_diff_reports_malformed_csv_with_exit_2(tmp_path, capsys):
     err = capsys.readouterr().err
     assert err.startswith(f"aibi: {huge}")
     assert "Traceback" not in err
+
+
+def test_diff_rejects_whitespace_only_required_fields(tmp_path, capsys):
+    blank = tmp_path / "blank.csv"
+    blank.write_text("table,name,expression\n   ,   ,   \n", encoding="utf-8")
+    assert main(["diff", str(blank), str(blank)]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith(f"aibi: {blank}")
+    assert "missing required fields" in err
+    assert len(err.splitlines()) == 1
+    assert "Traceback" not in err
