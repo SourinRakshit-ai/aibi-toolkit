@@ -31,7 +31,7 @@ ABBREVIATIONS = {
 
 def expand_abbreviations(name: str,  mapping: dict[str, str] | None = None) -> str:
     """Expand common BI abbreviations to their full words."""
-    mapping = mapping or ABBREVIATIONS
+    mapping = ABBREVIATIONS if mapping is None else mapping
     words = name.replace("_", " ").split()
     return " ".join(mapping.get(w.lower(), w) for w in words)
 
