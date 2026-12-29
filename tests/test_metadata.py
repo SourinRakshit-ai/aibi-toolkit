@@ -185,3 +185,21 @@ def test_load_model_reads_json_with_a_utf8_bom(tmp_path):
     path = tmp_path / "model.json"
     path.write_bytes(b"\xef\xbb\xbf" + b'{"tables": [{"name": "Sales"}]}')
     assert load_model(str(path))["tables"][0]["name"] == "Sales"
+
+
+def test_relationships_normalizes_is_active_spellings():
+    from aibi_toolkit.metadata import relationships
+
+    model = {"relationships": [
+        {"fromTable": "A", "toTable": "B", "isActive": "false"},
+        {"fromTable": "A", "toTable": "B", "isActive": "0"},
+        {"fromTable": "A", "toTable": "B", "isActive": " no "},
+        {"fromTable": "A", "toTable": "B", "isActive": ""},
+        {"fromTable": "A", "toTable": "B", "isActive": "TRUE"},
+        {"fromTable": "A", "toTable": "B", "isActive": 1},
+        {"fromTable": "A", "toTable": "B", "isActive": True},
+        {"fromTable": "A", "toTable": "B"},
+    ]}
+    assert [r["active"] for r in relationships(model)] == [
+        False, False, False, False, True, True, True, True
+    ]

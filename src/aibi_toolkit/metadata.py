@@ -120,10 +120,21 @@ def count_standalone_measures(model: Model) -> int:
     )
 
 
+def _is_active(value: object) -> bool:
+    """Interpret `isActive`, accepting the strings hand-edited dumps use."""
+    if isinstance(value, str):
+        return value.strip().lower() not in {"false", "0", "no", ""}
+    return bool(value)
+
+
 def relationships(model: Model) -> list[dict[str, Any]]:
     """List model relationships in a readable form."""
     return [
-        {"from": r.get("fromTable"), "to": r.get("toTable"), "active": r.get("isActive", True)}
+        {
+            "from": r.get("fromTable"),
+            "to": r.get("toTable"),
+            "active": _is_active(r.get("isActive", True)),
+        }
         for r in model.get("relationships", [])
     ]
 

@@ -2,14 +2,7 @@
 
 from __future__ import annotations
 
-from .metadata import Model, name_of
-
-
-def _is_active(value: object) -> bool:
-    """Interpret `isActive`, accepting the strings hand-edited dumps use."""
-    if isinstance(value, str):
-        return value.strip().lower() not in {"false", "0", "no", ""}
-    return bool(value)
+from .metadata import Model, _is_active, name_of
 
 
 def _is_bidirectional(value: object) -> bool:
