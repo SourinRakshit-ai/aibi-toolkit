@@ -139,3 +139,11 @@ def test_pluralize_leaves_an_empty_name_empty():
     assert pluralize("") == ""
     assert pluralize("Day") == "Days"
     assert pluralize("Category") == "Categories"
+
+
+def test_expand_abbreviations_honors_an_explicit_empty_mapping():
+    from aibi_toolkit.naming import expand_abbreviations
+
+    assert expand_abbreviations("Total Amt", {}) == "Total Amt"
+    assert expand_abbreviations("Total Amt", {"amt": "amount"}) == "Total amount"
+    assert expand_abbreviations("Total Amt") == "Total amount"
