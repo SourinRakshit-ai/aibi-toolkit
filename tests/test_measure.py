@@ -164,3 +164,23 @@ def test_format_builders_reject_negative_decimals():
     assert percent_format(0) == "0%"
     assert thousands_format(0) == "#,0"
     assert currency_format("USD", 0) == "$#,0"
+
+
+def test_format_report_matches_sum_case_insensitively_and_ignores_leading_whitespace(tmp_path):
+    from aibi_toolkit.measure import format_report
+
+    model = {"tables": [{"name": "Sales", "measures": [
+        {"name": "lower", "expression": "sum([x])"},
+        {"name": "padded", "expression": "  SUM([x])"},
+        {"name": "upper", "expression": "SUM([x])"},
+        {"name": "non_sum", "expression": "AVERAGE([x])"},
+    ]}]}
+    out = tmp_path / "formats.csv"
+    format_report(model, out)
+    lines = out.read_text(encoding="utf-8").splitlines()
+    assert lines == [
+        "table,name,suggested_format",
+        'Sales,lower,"#,0.00"',
+        'Sales,padded,"#,0.00"',
+        'Sales,upper,"#,0.00"',
+    ]
