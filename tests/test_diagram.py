@@ -51,3 +51,21 @@ def test_mermaid_er_keeps_colliding_table_names_distinct():
         "    Sales_Data_2 ||--o{ Date : has",
         "    Sales_Data ||--o{ Sales_Data_2 : has",
     ]
+
+
+def test_mermaid_tables_matches_relationship_endpoints_case_insensitively():
+    from aibi_toolkit.diagram import mermaid_tables
+
+    model = {
+        "tables": [{"name": "Sales"}, {"name": "Date"}, {"name": "sales"}],
+        "relationships": [
+            {"fromTable": "sales", "toTable": "DATE"},
+            {"fromTable": "Sales", "toTable": "date"},
+            {"fromTable": "Sales", "toTable": "Missing"},
+            {"fromTable": None, "toTable": "Date"},
+        ],
+    }
+    text = mermaid_tables(model)
+    assert "T0 --> T1" in text
+    assert "T2 --> T1" not in text
+    assert text.count("-->") == 2

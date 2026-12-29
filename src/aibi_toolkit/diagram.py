@@ -39,9 +39,15 @@ def mermaid_tables(model: Model, limit: int = 20) -> str:
     shown = model.get("tables", [])[:limit]
     for i, t in enumerate(shown):
         lines.append(f"    T{i}[{_safe(name_of(t))}]")
-    names = [name_of(x) for x in shown]
+    by_name: dict[str, int] = {}
+    for i, t in enumerate(shown):
+        by_name.setdefault(name_of(t).lower(), i)
     for r in model.get("relationships", []):
         source, target = r.get("fromTable"), r.get("toTable")
-        if source in names and target in names:
-            lines.append(f"    T{names.index(source)} --> T{names.index(target)}")
+        if not isinstance(source, str) or not isinstance(target, str):
+            continue
+        source_index = by_name.get(source.lower())
+        target_index = by_name.get(target.lower())
+        if source_index is not None and target_index is not None:
+            lines.append(f"    T{source_index} --> T{target_index}")
     return "\n".join(lines)
