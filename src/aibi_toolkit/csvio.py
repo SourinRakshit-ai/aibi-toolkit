@@ -32,7 +32,7 @@ def import_measures(path: str | Path) -> list[Measure]:
     # reads plain UTF-8 unchanged.
     with Path(path).open("r", newline="", encoding="utf-8-sig") as f:
         for i, row in enumerate(csv.DictReader(f), start=2):
-            missing = [k for k in REQUIRED_FIELDS if not row.get(k)]
+            missing = [k for k in REQUIRED_FIELDS if not str(row.get(k) or "").strip()]
             if missing:
                 raise ValueError(f"Row {i} missing required fields: {missing}")
             out.append(dict(row))

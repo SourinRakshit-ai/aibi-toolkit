@@ -30,3 +30,27 @@ def test_import_measures_reads_files_with_and_without_a_bom(tmp_path):
     expected = [{"table": "Sales", "name": "Total", "expression": "SUM(x)"}]
     assert import_measures(plain) == expected
     assert import_measures(with_bom) == expected
+
+
+def test_import_measures_rejects_whitespace_only_required_fields(tmp_path):
+    import pytest
+
+    from aibi_toolkit.csvio import import_measures
+
+    path = tmp_path / "blank.csv"
+    path.write_text(
+        "table,name,expression\n"
+        "   ,Total,SUM(x)\n"
+        "Sales, \t ,SUM(x)\n"
+        "Sales,Total,   \n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match=r"Row 2 missing required fields: \['table'\]"):
+        import_measures(path)
+    path.write_text("table,name,expression\nSales,Total,   \n", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"Row 2 missing required fields: \['expression'\]"):
+        import_measures(path)
+    path.write_text("table,name,expression\n Sales , Total , SUM(x) \n", encoding="utf-8")
+    assert import_measures(path) == [
+        {"table": " Sales ", "name": " Total ", "expression": " SUM(x) "}
+    ]
