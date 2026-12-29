@@ -11,6 +11,21 @@ from .tables import markdown_table
 
 MEASURE_CATEGORIES = ("missing_format", "duplicate_names", "long_names")
 
+MEASURE_RULE_DESCRIPTIONS = {
+    "missing_format": "Measure has no formatString set.",
+    "duplicate_names": "Measure name duplicates another measure (case-insensitive).",
+    "long_names": "Measure name is longer than 64 characters.",
+}
+
+OTHER_RULES = (
+    ("empty", "tables", "Table has neither columns nor measures."),
+    ("bad_names", "tables", "Table name has stray whitespace or repeated internal spaces."),
+    ("orphan_tables", "tables", "Non-empty table is not referenced by any relationship."),
+    ("inactive", "relationships", "Relationship is marked inactive (isActive false)."),
+    ("bidirectional", "relationships", "Relationship uses bidirectional cross-filtering."),
+    ("missing_cardinality", "relationships", "Relationship has no declared cardinality."),
+)
+
 
 def _selected_categories(rule_names: list[str] | None) -> list[str] | None:
     """Resolve repeated --rule names to measure-audit categories."""
@@ -42,6 +57,7 @@ def generate_report(
     sections += _measure_findings(findings)
     sections += _table_findings(model)
     sections += _relationship_findings(model)
+    sections += _rule_appendix(selected)
     return "\n".join(sections)
 
 
@@ -96,6 +112,22 @@ def _relationship_findings(model: Model) -> list[str]:
         "",
     ]
     return out
+
+
+def _rule_appendix(selected: list[str] | None) -> list[str]:
+    rows: list[dict[str, str]] = []
+    for name in MEASURE_CATEGORIES:
+        if selected is None or name in selected:
+            rows.append({
+                "rule": name,
+                "scope": "measures",
+                "description": MEASURE_RULE_DESCRIPTIONS[name],
+            })
+    for name, scope, description in OTHER_RULES:
+        rows.append({"rule": name, "scope": scope, "description": description})
+    out = ["## Rule appendix", ""]
+    out += markdown_table(rows, columns=["rule", "scope", "description"]).splitlines()
+    return out + [""]
 
 
 def write_report(
