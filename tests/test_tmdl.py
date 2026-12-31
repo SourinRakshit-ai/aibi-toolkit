@@ -169,6 +169,28 @@ def test_fence_on_the_line_after_measure_equals_is_a_fenced_block(tmp_path):
     assert by_name["Other"]["expression"] == "1"
 
 
+def test_fenced_multiline_measure_keeps_blank_and_comment_lines(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "Sales.tmdl").write_text(
+        "table Sales\n"
+        "\tmeasure Total =\n"
+        "\t\t```\n"
+        "\t\tVAR a = SUM(Sales[Amount])\n"
+        "\n"
+        "\t\t// keep me\n"
+        "\t\tRETURN a\n"
+        "\t\t```\n"
+        "\t\tformatString: 0\n"
+        "\tmeasure Other = 1\n",
+        encoding="utf-8",
+    )
+    by_name = {m["name"]: m for m in load_pbip(tmp_path)["tables"][0]["measures"]}
+    assert by_name["Total"]["expression"] == "VAR a = SUM(Sales[Amount])\n\n// keep me\nRETURN a"
+    assert by_name["Total"]["formatString"] == "0"
+    assert by_name["Other"]["expression"] == "1"
+
+
 def test_unfenced_continuation_less_indented_than_first_line_is_kept(tmp_path):
     tables = tmp_path / "definition" / "tables"
     tables.mkdir(parents=True)
