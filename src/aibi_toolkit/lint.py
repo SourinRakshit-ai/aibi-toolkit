@@ -213,7 +213,7 @@ def lint_findings(expression: str) -> list[tuple[str, str]]:
             if variable_slash:
                 findings.append((rule.name, rule.message))
         elif rule.name == "empty_in":
-            if compiled.search(_blank_non_code(expression)):
+            if compiled.search(_mask_non_code(expression)):
                 findings.append((rule.name, rule.message))
         elif compiled.search(_VAR_ASSIGN_RE.sub(r"\1 ", _mask_non_code(expression))):
             findings.append((rule.name, rule.message))
