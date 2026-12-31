@@ -286,6 +286,16 @@ def test_diff_reports_unreadable_files(tmp_path, capsys):
     assert str(broken) in err and "missing required fields" in err
 
 
+def test_diff_rejects_header_only_csv_missing_required_columns(tmp_path, capsys):
+    old, _ = _export_pair(tmp_path)
+    capsys.readouterr()
+    broken = tmp_path / "header_only.csv"
+    broken.write_text("table,name\n", encoding="utf-8")
+    assert main(["diff", str(broken), old]) == 2
+    err = capsys.readouterr().err
+    assert str(broken) in err and "missing required fields" in err
+
+
 def test_unreadable_model_exits_2_with_one_line(tmp_path, capsys):
     import os
 
