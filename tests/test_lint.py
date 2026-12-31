@@ -325,6 +325,8 @@ def test_empty_in_lint_rule():
     flag = lint_dax
     assert any("always FALSE" in f for f in flag("[x] IN {}"))
     assert any("always FALSE" in f for f in flag("NOT([x] IN { })"))
+    assert any("always FALSE" in f for f in flag("[x] IN { /* comment */ }"))
+    assert any("always FALSE" in f for f in flag("[x] IN {\n// comment\n}"))
     assert flag("[x] IN {1, 2}") == []
     assert flag('"IN {}"') == []
 
