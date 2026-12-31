@@ -151,11 +151,6 @@ def _parse_table_tmdl(text: str) -> Model:
                 continue
             finish_expression()
 
-        if not s or s.startswith("//"):
-            continue
-        _ = _strip_desc(s)  # descriptions are legal but carry no model data
-        first, _, rest = s.partition(" ")
-
         if in_expression_block:
             assert node is not None
             close = re.match(r"^\s*```\s*$", s)
@@ -166,6 +161,11 @@ def _parse_table_tmdl(text: str) -> Model:
                 continue
             block_lines.append(stripped)
             continue
+
+        if not s or s.startswith("//"):
+            continue
+        _ = _strip_desc(s)  # descriptions are legal but carry no model data
+        first, _, rest = s.partition(" ")
 
         if first.lower() == "table":
             table = {"name": _tmdl_name(rest.strip()), "columns": [], "measures": []}
