@@ -32,6 +32,26 @@ def test_import_measures_reads_files_with_and_without_a_bom(tmp_path):
     assert import_measures(with_bom) == expected
 
 
+def test_import_measures_rejects_missing_required_header_columns(tmp_path):
+    import pytest
+
+    from aibi_toolkit.csvio import import_measures
+
+    path = tmp_path / "bad_header.csv"
+    path.write_text("table,name\n", encoding="utf-8")
+    with pytest.raises(
+        ValueError, match=r"CSV header missing required fields: \['expression'\]"
+    ):
+        import_measures(path)
+    empty = tmp_path / "empty.csv"
+    empty.write_text("", encoding="utf-8")
+    with pytest.raises(
+        ValueError,
+        match=r"CSV header missing required fields: \['table', 'name', 'expression'\]",
+    ):
+        import_measures(empty)
+
+
 def test_import_measures_rejects_whitespace_only_required_fields(tmp_path):
     import pytest
 
