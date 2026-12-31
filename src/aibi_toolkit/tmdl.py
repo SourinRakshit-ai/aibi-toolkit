@@ -225,7 +225,7 @@ def _parse_table_tmdl(text: str) -> Model:
             measure = None
             continue
 
-        if node is not None and ":" not in s and s.startswith("isHidden"):
+        if node is not None and ":" not in s and s.lower() == "ishidden":
             node["isHidden"] = True
             continue
 

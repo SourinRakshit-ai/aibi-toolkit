@@ -227,6 +227,24 @@ def test_bare_flag_after_unfenced_expression_is_not_swallowed(tmp_path):
     assert m["formatString"] == "0"
 
 
+def test_bare_ishidden_flag_is_exact_and_case_insensitive(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "S.tmdl").write_text(
+        "table S\n"
+        "\tcolumn A\n"
+        "\t\tdataType: string\n"
+        "\t\tIsHidden\n"
+        "\tcolumn B\n"
+        "\t\tdataType: string\n"
+        "\t\tisHiddenFlag\n",
+        encoding="utf-8",
+    )
+    columns = {c["name"]: c for c in load_pbip(tmp_path)["tables"][0]["columns"]}
+    assert columns["A"]["isHidden"] is True
+    assert "isHidden" not in columns["B"]
+
+
 def test_closing_paren_at_property_indent_stays_in_expression(tmp_path):
     tables = tmp_path / "definition" / "tables"
     tables.mkdir(parents=True)
