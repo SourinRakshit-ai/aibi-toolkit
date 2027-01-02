@@ -248,6 +248,8 @@ def _parse_table_tmdl(text: str) -> Model:
             }
             if key == "isactive":
                 node["isActive"] = value.lower() != "false"
+            elif key == "ishidden":
+                node["isHidden"] = value.lower() != "false"
             elif key == "crossfilteringbehavior":
                 node["crossFilterDirection"] = "both" if value.lower().startswith("both") else "one"
             elif key in fields:
