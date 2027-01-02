@@ -245,6 +245,34 @@ def test_bare_ishidden_flag_is_exact_and_case_insensitive(tmp_path):
     assert "isHidden" not in columns["B"]
 
 
+def test_colon_ishidden_property_parses_for_tables_columns_and_measures(tmp_path):
+    tables = tmp_path / "definition" / "tables"
+    tables.mkdir(parents=True)
+    (tables / "S.tmdl").write_text(
+        "table S\n"
+        "\tisHidden: true\n"
+        "\tcolumn A\n"
+        "\t\tisHidden: true\n"
+        "\tcolumn B\n"
+        "\t\tisHidden: false\n"
+        "\tmeasure M =\n"
+        "\t\tSUM(S[A])\n"
+        "\t\tisHidden: true\n"
+        "\tmeasure N =\n"
+        "\t\tSUM(S[B])\n"
+        "\t\tisHidden: false\n",
+        encoding="utf-8",
+    )
+    table = load_pbip(tmp_path)["tables"][0]
+    assert table["isHidden"] is True
+    columns = {c["name"]: c for c in table["columns"]}
+    assert columns["A"]["isHidden"] is True
+    assert columns["B"]["isHidden"] is False
+    measures = {m["name"]: m for m in table["measures"]}
+    assert measures["M"]["isHidden"] is True
+    assert measures["N"]["isHidden"] is False
+
+
 def test_closing_paren_at_property_indent_stays_in_expression(tmp_path):
     tables = tmp_path / "definition" / "tables"
     tables.mkdir(parents=True)
