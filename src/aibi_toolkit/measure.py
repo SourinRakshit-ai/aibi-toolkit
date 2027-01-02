@@ -3,6 +3,7 @@ from __future__ import annotations
 """Format-string helpers for DAX measures."""
 
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -63,7 +64,7 @@ def format_report(model: dict[str, Any], path: str | Path) -> None:
         for t in model.get("tables", []):
             for m in t.get("measures", []):
                 expression = str(m.get("expression", "")).lstrip()
-                if expression[:3].upper() == "SUM":
+                if re.match(r"SUM\s*\(", expression, re.IGNORECASE):
                     w.writerow([t.get("name", "?"), m.get("name", "?"), "#,0.00"])
 
 

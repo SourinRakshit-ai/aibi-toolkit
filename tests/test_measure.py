@@ -184,3 +184,21 @@ def test_format_report_matches_sum_case_insensitively_and_ignores_leading_whites
         'Sales,padded,"#,0.00"',
         'Sales,upper,"#,0.00"',
     ]
+
+
+def test_format_report_requires_a_sum_call(tmp_path):
+    from aibi_toolkit.measure import format_report
+
+    model = {"tables": [{"name": "Sales", "measures": [
+        {"name": "sumx", "expression": "SUMX(Sales, [x])"},
+        {"name": "summarize", "expression": "SUMMARIZE(Sales, [A])"},
+        {"name": "no_call", "expression": "SUM"},
+        {"name": "padded_call", "expression": "  sum ([x])"},
+    ]}]}
+    out = tmp_path / "formats.csv"
+    format_report(model, out)
+    lines = out.read_text(encoding="utf-8").splitlines()
+    assert lines == [
+        "table,name,suggested_format",
+        'Sales,padded_call,"#,0.00"',
+    ]
