@@ -120,11 +120,16 @@ def count_standalone_measures(model: Model) -> int:
     )
 
 
-def _is_active(value: object) -> bool:
-    """Interpret `isActive`, accepting the strings hand-edited dumps use."""
+def _is_flag(value: object) -> bool:
+    """Interpret boolean model flags, accepting strings hand-edited dumps use."""
     if isinstance(value, str):
         return value.strip().lower() not in {"false", "0", "no", ""}
     return bool(value)
+
+
+def _is_active(value: object) -> bool:
+    """Interpret `isActive`, accepting the strings hand-edited dumps use."""
+    return _is_flag(value)
 
 
 def relationships(model: Model) -> list[dict[str, Any]]:
@@ -143,10 +148,10 @@ def hidden_objects(model: Model) -> list[str]:
     """List objects marked hidden in the model."""
     out: list[str] = []
     for t in model.get("tables", []):
-        if t.get("isHidden"):
+        if _is_flag(t.get("isHidden")):
             out.append(f"table:{name_of(t)}")
-        out.extend(f"column:{name_of(c)}" for c in t.get("columns", []) if c.get("isHidden"))
-        out.extend(f"measure:{name_of(m)}" for m in t.get("measures", []) if m.get("isHidden"))
+        out.extend(f"column:{name_of(c)}" for c in t.get("columns", []) if _is_flag(c.get("isHidden")))
+        out.extend(f"measure:{name_of(m)}" for m in t.get("measures", []) if _is_flag(m.get("isHidden")))
     return out
 
 

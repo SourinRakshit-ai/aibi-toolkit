@@ -81,6 +81,25 @@ def test_hidden_objects_includes_hidden_measures():
     assert hidden_objects(model) == ["column:C", "measure:Secret"]
 
 
+def test_hidden_objects_ignores_false_like_string_flags():
+    from aibi_toolkit.metadata import hidden_objects
+
+    model = {"tables": [{
+        "name": "T", "isHidden": "false",
+        "columns": [
+            {"name": "C1", "isHidden": "0"},
+            {"name": "C2", "isHidden": " no "},
+            {"name": "C3", "isHidden": ""},
+            {"name": "C4", "isHidden": "TRUE"},
+        ],
+        "measures": [
+            {"name": "M1", "isHidden": "False"},
+            {"name": "M2", "isHidden": True},
+        ],
+    }]}
+    assert hidden_objects(model) == ["column:C4", "measure:M2"]
+
+
 def test_list_tables_tolerates_a_nameless_table():
     from aibi_toolkit.metadata import list_tables
 
