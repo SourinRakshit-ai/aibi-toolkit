@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from .metadata import Model
 
 """Model hygiene audits for semantic models."""
@@ -47,6 +49,6 @@ def audit_tables(model: Model) -> dict[str, list[str]]:
         name = name_of(t)
         if not t.get("columns") and not t.get("measures"):
             out["empty"].append(name)
-        if name != name.strip() or "  " in name:
+        if name != name.strip() or re.search(r"\s{2,}|[^\S ]", name):
             out["bad_names"].append(name)
     return out
