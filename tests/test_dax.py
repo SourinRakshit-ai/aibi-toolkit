@@ -66,6 +66,15 @@ def test_column_ref_preserves_existing_dax_references():
     assert column_ref("Dates.Date") == "'Dates'[Date]"
 
 
+def test_build_rank_measure_renders_qualified_columns():
+    from aibi_toolkit.dax import build_rank_measure
+
+    qualified = build_rank_measure("Sales.Amount", "Rank")
+    assert "RANKX(ALLSELECTED(), 'Sales'[Amount], , DESC, DENSE)" in qualified
+    assert "[Amount]" in build_rank_measure("[Amount]", "Rank")
+    assert "'Calendar'[Date]" in build_rank_measure("'Calendar'[Date]", "Rank")
+
+
 def test_safe_ratio_falls_back_for_an_empty_alternate():
     from aibi_toolkit.dax import build_safe_ratio
 
