@@ -68,7 +68,7 @@ def build_rank_measure(column: str, name: str) -> str:
     """Rank measure snippet."""
     return (
         f"{name} =\n"
-        f"RANKX(ALLSELECTED(), {bracket(column)}, , DESC, DENSE)"
+        f"RANKX(ALLSELECTED(), {column_ref(column)}, , DESC, DENSE)"
     )
 
 
