@@ -99,6 +99,17 @@ def test_a_or_an_treats_europe_words_as_consonant_sound():
     assert a_or_an("Europe sales") == "a"
 
 
+def test_a_or_an_only_treats_one_and_once_words_as_consonant_sound():
+    from aibi_toolkit.naming import a_or_an
+
+    assert a_or_an("onerous") == "an"
+    assert a_or_an("onerous task") == "an"
+    assert a_or_an("one") == "a"
+    assert a_or_an("once") == "a"
+    assert a_or_an("one-off") == "a"
+    assert a_or_an("once-upon") == "a"
+
+
 def test_split_words_acronym_boundaries():
     from aibi_toolkit.naming import split_words
 

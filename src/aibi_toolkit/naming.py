@@ -137,7 +137,7 @@ def a_or_an(word: str) -> str:
     if lower.startswith(YOU_SOUND) or lower.startswith(("unicode", "euro")):
         return "a"
     # Words beginning with a pronounced "w" sound are "a" despite "o".
-    if lower.startswith(("one", "once")):
+    if re.match(r"^(?:one|once)(?:[^a-z]|$)", lower):
         return "a"
     return "an" if first[0] in VOWELS else "a"
 
